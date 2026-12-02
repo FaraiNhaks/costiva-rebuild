@@ -272,9 +272,51 @@ async function initialiseDatabase() {
   }
 }
 
+
+/* =========================================
+   SERVICE WORKER REGISTRATION
+   ========================================= */
+
+async function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) {
+    console.warn(
+      "Service workers are not supported by this browser."
+    );
+    return false;
+  }
+
+  try {
+    const registration =
+      await navigator.serviceWorker.register(
+        "./service-worker.js"
+      );
+
+    console.info(
+      "Costiva service worker registered successfully:",
+      registration.scope
+    );
+
+    return true;
+
+  } catch (error) {
+    console.error(
+      "Costiva service worker registration failed:",
+      error
+    );
+
+    showStatus(
+      "Offline support could not be enabled. Please check your connection.",
+      "error"
+    );
+
+    return false;
+  }
+}
+
 /* =========================================
    APPLICATION START-UP
    ========================================= */
+
 
 async function startCostiva() {
   console.info(`${APP_NAME} is starting...`);
@@ -282,6 +324,8 @@ async function startCostiva() {
   setupNavigation();
 
   await initialiseDatabase();
+
+  await registerServiceWorker();
 
   console.info(`${APP_NAME} initialisation completed.`);
 }
