@@ -4,7 +4,9 @@
    ========================================= */
 
 import {
-  getAllRecords
+  getAllRecords,
+  saveRecord,
+  deleteRecord
 } from "./db.js";
 
 /* =========================================
@@ -12,6 +14,7 @@ import {
    ========================================= */
 
 const APP_NAME = "Costiva";
+const CURRENCY = "USD";
 
 const VIEWS = {
   dashboard: "Dashboard",
@@ -22,10 +25,6 @@ const VIEWS = {
   reports: "Reports",
   settings: "Settings"
 };
-
-/* =========================================
-   APPLICATION ELEMENTS
-   ========================================= */
 
 const elements = {
   sidebar: document.getElementById("sidebar"),
@@ -66,6 +65,75 @@ function showStatus(message, type = "success") {
 }
 
 /* =========================================
+   GENERAL HELPERS
+   ========================================= */
+
+function generateId() {
+  if (window.crypto?.randomUUID) {
+    return window.crypto.randomUUID();
+  }
+
+  return `material-${Date.now()}-${Math.random()
+    .toString(36).slice(2)}`;
+}
+
+function formatCurrency(value, maximumDecimals = 2) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: CURRENCY,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: maximumDecimals
+  }).format(value);
+}
+
+/*
+  Convert purchase quantities into a standard
+  base unit for accurate ingredient costing.
+*/
+
+function calculateUnitCost(quantity, unit, price) {
+  let baseQuantity = quantity;
+  let baseUnit = unit;
+
+  switch (unit) {
+    case "kg":
+      baseQuantity = quantity * 1000;
+      baseUnit = "g";
+      break;
+
+    case "g":
+      baseUnit = "g";
+      break;
+
+    case "L":
+      baseQuantity = quantity * 1000;
+      baseUnit = "ml";
+      break;
+
+    case "ml":
+      baseUnit = "ml";
+      break;
+
+    case "piece":
+      baseUnit = "piece";
+      break;
+
+    case "packet":
+      baseUnit = "packet";
+      break;
+
+    default:
+      throw new Error("Please select a valid purchase unit.");
+  }
+
+  return {
+    baseQuantity,
+    baseUnit,
+    unitCost: price / baseQuantity
+  };
+}
+
+/* =========================================
    VIEW NAVIGATION
    ========================================= */
 
@@ -79,13 +147,12 @@ function navigateTo(viewName) {
 
   if (!targetSection) {
     showStatus(
-      `The ${VIEWS[viewName]} section is missing from the application.`,
+      `The ${VIEWS[viewName]} section is missing.`,
       "error"
     );
     return;
   }
 
-  // Hide all application sections.
   Object.keys(VIEWS).forEach((view) => {
     const section = document.getElementById(view);
 
@@ -94,26 +161,21 @@ function navigateTo(viewName) {
     }
   });
 
-  // Display the selected section.
   targetSection.hidden = false;
 
-  // Update the page heading.
   if (elements.pageTitle) {
     elements.pageTitle.textContent = VIEWS[viewName];
   }
 
-  // Update active navigation buttons.
   document.querySelectorAll("[data-view]").forEach((button) => {
-    const isActive = button.dataset.view === viewName;
+    const active = button.dataset.view === viewName;
 
-    button.classList.toggle("active", isActive);
-    button.setAttribute("aria-current", isActive ? "page" : "false");
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-current", active ? "page" : "false");
   });
 
-  // Close mobile navigation after selection.
   closeMobileMenu();
 
-  // Start each page at the top.
   window.scrollTo({
     top: 0,
     behavior: "smooth"
@@ -121,7 +183,7 @@ function navigateTo(viewName) {
 }
 
 /* =========================================
-   DESKTOP AND MOBILE NAVIGATION
+   MOBILE NAVIGATION
    ========================================= */
 
 function openMobileMenu() {
@@ -129,9 +191,7 @@ function openMobileMenu() {
 
   elements.sidebar.classList.add("open");
 
-  if (elements.menuToggle) {
-    elements.menuToggle.setAttribute("aria-expanded", "true");
-  }
+  elements.menuToggle?.setAttribute("aria-expanded", "true");
 }
 
 function closeMobileMenu() {
@@ -139,17 +199,13 @@ function closeMobileMenu() {
 
   elements.sidebar.classList.remove("open");
 
-  if (elements.menuToggle) {
-    elements.menuToggle.setAttribute("aria-expanded", "false");
-  }
+  elements.menuToggle?.setAttribute("aria-expanded", "false");
 }
 
 function toggleMobileMenu() {
   if (!elements.sidebar) return;
 
-  const isOpen = elements.sidebar.classList.contains("open");
-
-  if (isOpen) {
+  if (elements.sidebar.classList.contains("open")) {
     closeMobileMenu();
   } else {
     openMobileMenu();
@@ -157,14 +213,12 @@ function toggleMobileMenu() {
 }
 
 function setupNavigation() {
-  // Handle navigation buttons and quick-action links.
   document.querySelectorAll("[data-view]").forEach((button) => {
     button.addEventListener("click", () => {
       navigateTo(button.dataset.view);
     });
   });
 
-  // Handle the mobile menu button.
   if (elements.menuToggle) {
     elements.menuToggle.setAttribute("aria-controls", "sidebar");
     elements.menuToggle.setAttribute("aria-expanded", "false");
@@ -172,34 +226,28 @@ function setupNavigation() {
     elements.menuToggle.addEventListener("click", toggleMobileMenu);
   }
 
-  // Close the mobile menu when the user presses Escape.
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       closeMobileMenu();
     }
   });
 
-  // Close the mobile menu when clicking outside it.
   document.addEventListener("click", (event) => {
     if (!elements.sidebar || !elements.menuToggle) return;
 
-    const clickedInsideSidebar =
-      elements.sidebar.contains(event.target);
+    const insideSidebar = elements.sidebar.contains(event.target);
+    const menuButton = elements.menuToggle.contains(event.target);
 
-    const clickedMenuButton =
-      elements.menuToggle.contains(event.target);
-
-    if (!clickedInsideSidebar && !clickedMenuButton) {
+    if (!insideSidebar && !menuButton) {
       closeMobileMenu();
     }
   });
 
-  // Display the dashboard initially.
   navigateTo("dashboard");
 }
 
 /* =========================================
-   DASHBOARD DATA
+   DASHBOARD
    ========================================= */
 
 function updateDashboard(materials, recipes) {
@@ -223,8 +271,6 @@ function updateDashboard(materials, recipes) {
     recipeCount.textContent = recipes.length;
   }
 
-  // These figures will be calculated when
-  // the costing and reporting modules are built.
   if (costDisplay) {
     costDisplay.textContent = "—";
   }
@@ -235,21 +281,356 @@ function updateDashboard(materials, recipes) {
 }
 
 /* =========================================
+   MATERIALS - ELEMENTS
+   ========================================= */
+
+const materialElements = {
+  form: document.getElementById("materialForm"),
+  id: document.getElementById("materialId"),
+  name: document.getElementById("materialName"),
+  category: document.getElementById("materialCategory"),
+  quantity: document.getElementById("purchaseQuantity"),
+  unit: document.getElementById("purchaseUnit"),
+  price: document.getElementById("purchasePrice"),
+  table: document.getElementById("materialsTableBody"),
+  title: document.getElementById("materialFormTitle"),
+  saveButton: document.getElementById("saveMaterialButton"),
+  cancelButton: document.getElementById("cancelMaterialEdit")
+};
+
+/* =========================================
+   MATERIALS - DISPLAY
+   ========================================= */
+
+async function refreshMaterials() {
+  const materials = await getAllRecords("materials");
+
+  const recipes = await getAllRecords("recipes");
+
+  renderMaterials(materials);
+  updateDashboard(materials, recipes);
+}
+
+function renderMaterials(materials) {
+  const table = materialElements.table;
+
+  if (!table) return;
+
+  table.replaceChildren();
+
+  if (materials.length === 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 7;
+    cell.textContent = "No materials have been added yet.";
+
+    row.appendChild(cell);
+    table.appendChild(row);
+    return;
+  }
+
+  materials.sort((a, b) =>
+    a.name.localeCompare(b.name)
+  );
+
+  materials.forEach((material) => {
+    const row = document.createElement("tr");
+
+    const values = [
+      material.name,
+      material.category,
+      material.purchaseQuantity,
+      material.purchaseUnit,
+      formatCurrency(material.purchasePrice),
+      `${formatCurrency(material.unitCost, 6)} / ${material.baseUnit}`
+    ];
+
+    values.forEach((value) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    const actions = document.createElement("td");
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "Edit";
+    editButton.dataset.action = "edit";
+    editButton.dataset.id = material.id;
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+    deleteButton.dataset.action = "delete";
+    deleteButton.dataset.id = material.id;
+
+    actions.append(editButton, deleteButton);
+    row.appendChild(actions);
+
+    table.appendChild(row);
+  });
+}
+
+/* =========================================
+   MATERIALS - FORM VALIDATION
+   ========================================= */
+
+function readMaterialForm() {
+  const name = materialElements.name.value.trim();
+  const category = materialElements.category.value;
+  const quantity = Number(materialElements.quantity.value);
+  const unit = materialElements.unit.value;
+  const price = Number(materialElements.price.value);
+
+  if (!name) {
+    throw new Error("Please enter a material name.");
+  }
+
+  if (!category) {
+    throw new Error("Please select a material category.");
+  }
+
+  if (!Number.isFinite(quantity) || quantity <= 0) {
+    throw new Error("Purchase quantity must be greater than zero.");
+  }
+
+  if (!unit) {
+    throw new Error("Please select a purchase unit.");
+  }
+
+  if (!Number.isFinite(price) || price < 0) {
+    throw new Error("Purchase price cannot be negative.");
+  }
+
+  const costing = calculateUnitCost(quantity, unit, price);
+
+  return {
+    name,
+    category,
+    purchaseQuantity: quantity,
+    purchaseUnit: unit,
+    purchasePrice: price,
+    ...costing
+  };
+}
+
+/* =========================================
+   MATERIALS - ADD AND EDIT
+   ========================================= */
+
+async function handleMaterialSubmit(event) {
+  event.preventDefault();
+
+  if (!materialElements.form) return;
+
+  materialElements.saveButton.disabled = true;
+
+  try {
+    const formData = readMaterialForm();
+
+    const materials = await getAllRecords("materials");
+
+    const existingId = materialElements.id.value;
+
+    const duplicate = materials.find((material) =>
+      material.name.toLowerCase() === formData.name.toLowerCase() &&
+      material.id !== existingId
+    );
+
+    if (duplicate) {
+      throw new Error(
+        "A material with this name already exists."
+      );
+    }
+
+    const existingMaterial = existingId
+      ? materials.find((material) => material.id === existingId)
+      : null;
+
+    if (existingId && !existingMaterial) {
+      throw new Error(
+        "The material being edited could not be found. Please refresh the page."
+      );
+    }
+
+    const record = {
+      id: existingId || generateId(),
+      ...formData,
+      createdAt: existingMaterial?.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+
+    await saveRecord("materials", record);
+
+    resetMaterialForm();
+    await refreshMaterials();
+
+    showStatus(
+      existingId
+        ? "Material updated and saved successfully."
+        : "Material added and saved successfully."
+    );
+
+  } catch (error) {
+    console.error("Costiva material save error:", error);
+
+    showStatus(
+      error.message || "The material could not be saved.",
+      "error"
+    );
+
+  } finally {
+    materialElements.saveButton.disabled = false;
+  }
+}
+
+/* =========================================
+   MATERIALS - EDIT FORM
+   ========================================= */
+
+function editMaterial(material) {
+  materialElements.id.value = material.id;
+  materialElements.name.value = material.name;
+  materialElements.category.value = material.category;
+  materialElements.quantity.value = material.purchaseQuantity;
+  materialElements.unit.value = material.purchaseUnit;
+  materialElements.price.value = material.purchasePrice;
+
+  materialElements.title.textContent = "Edit Material";
+  materialElements.saveButton.textContent = "Update Material";
+  materialElements.cancelButton.hidden = false;
+
+  materialElements.name.focus();
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+function resetMaterialForm() {
+  materialElements.form?.reset();
+
+  if (materialElements.id) {
+    materialElements.id.value = "";
+  }
+
+  if (materialElements.title) {
+    materialElements.title.textContent = "Add New Material";
+  }
+
+  if (materialElements.saveButton) {
+    materialElements.saveButton.textContent = "Save Material";
+  }
+
+  if (materialElements.cancelButton) {
+    materialElements.cancelButton.hidden = true;
+  }
+}
+
+/* =========================================
+   MATERIALS - DELETE
+   ========================================= */
+
+async function removeMaterial(id) {
+  const confirmed = window.confirm(
+    "Are you sure you want to delete this material?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await deleteRecord("materials", id);
+
+    if (materialElements.id.value === id) {
+      resetMaterialForm();
+    }
+
+    await refreshMaterials();
+
+    showStatus("Material deleted successfully.");
+
+  } catch (error) {
+    console.error("Costiva material deletion error:", error);
+
+    showStatus(
+      error.message || "The material could not be deleted.",
+      "error"
+    );
+  }
+}
+
+/* =========================================
+   MATERIALS - EVENT HANDLERS
+   ========================================= */
+
+function setupMaterials() {
+  if (!materialElements.form) {
+    console.warn("Costiva Materials form was not found.");
+    return;
+  }
+
+  materialElements.form.addEventListener(
+    "submit",
+    handleMaterialSubmit
+  );
+
+  materialElements.cancelButton?.addEventListener(
+    "click",
+    resetMaterialForm
+  );
+
+  materialElements.table?.addEventListener("click", async (event) => {
+    const button = event.target.closest("button[data-action]");
+
+    if (!button) return;
+
+    const { action, id } = button.dataset;
+
+    if (!id) return;
+
+    try {
+      const materials = await getAllRecords("materials");
+
+      const material = materials.find((item) => item.id === id);
+
+      if (!material) {
+        throw new Error("The selected material could not be found.");
+      }
+
+      if (action === "edit") {
+        editMaterial(material);
+      }
+
+      if (action === "delete") {
+        await removeMaterial(id);
+      }
+
+    } catch (error) {
+      console.error("Costiva material action error:", error);
+
+      showStatus(
+        error.message || "The requested action could not be completed.",
+        "error"
+      );
+    }
+  });
+}
+
+/* =========================================
    DATABASE INITIALISATION
    ========================================= */
 
 async function initialiseDatabase() {
   try {
-    // Load existing records from IndexedDB.
-    const [
-      materials,
-      recipes
-    ] = await Promise.all([
+    const [materials, recipes] = await Promise.all([
       getAllRecords("materials"),
       getAllRecords("recipes")
     ]);
 
-    // Update dashboard figures.
+    renderMaterials(materials);
     updateDashboard(materials, recipes);
 
     showStatus(
@@ -272,24 +653,19 @@ async function initialiseDatabase() {
   }
 }
 
-
 /* =========================================
    SERVICE WORKER REGISTRATION
    ========================================= */
 
 async function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) {
-    console.warn(
-      "Service workers are not supported by this browser."
-    );
+    console.warn("Service workers are not supported.");
     return false;
   }
 
   try {
     const registration =
-      await navigator.serviceWorker.register(
-        "./service-worker.js"
-      );
+      await navigator.serviceWorker.register("./service-worker.js");
 
     console.info(
       "Costiva service worker registered successfully:",
@@ -299,10 +675,7 @@ async function registerServiceWorker() {
     return true;
 
   } catch (error) {
-    console.error(
-      "Costiva service worker registration failed:",
-      error
-    );
+    console.error("Costiva service worker registration failed:", error);
 
     showStatus(
       "Offline support could not be enabled. Please check your connection.",
@@ -317,11 +690,11 @@ async function registerServiceWorker() {
    APPLICATION START-UP
    ========================================= */
 
-
 async function startCostiva() {
   console.info(`${APP_NAME} is starting...`);
 
   setupNavigation();
+  setupMaterials();
 
   await initialiseDatabase();
 
@@ -330,7 +703,6 @@ async function startCostiva() {
   console.info(`${APP_NAME} initialisation completed.`);
 }
 
-// Start after the HTML document is available.
 if (document.readyState === "loading") {
   document.addEventListener(
     "DOMContentLoaded",
