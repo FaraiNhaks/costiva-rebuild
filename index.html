@@ -244,13 +244,117 @@
         </section>
 
         <!-- Other application views -->
-        <section class="view-section" id="materials" hidden>
-          <div class="view-placeholder">
-            <h2>Materials Management</h2>
-            <p>Manage ingredients, purchase quantities and material costs.</p>
-            <span>Coming in the next development stage.</span>
-          </div>
-        </section>
+      
+<section id="materials" hidden>
+  <div class="page-heading">
+    <h2>Materials Management</h2>
+    <p>Manage ingredients, packaging and other materials used in your recipes.</p>
+  </div>
+
+  <div class="panel">
+    <h3 id="materialFormTitle">Add New Material</h3>
+
+    <form id="materialForm">
+      <input type="hidden" id="materialId">
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="materialName">Material Name</label>
+          <input
+            type="text"
+            id="materialName"
+            placeholder="e.g. Wheat Flour"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="materialCategory">Category</label>
+          <select id="materialCategory" required>
+            <option value="">Select category</option>
+            <option value="Ingredients">Ingredients</option>
+            <option value="Packaging">Packaging</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="purchaseQuantity">Purchase Quantity</label>
+          <input
+            type="number"
+            id="purchaseQuantity"
+            min="0.001"
+            step="any"
+            placeholder="e.g. 1"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="purchaseUnit">Purchase Unit</label>
+          <select id="purchaseUnit" required>
+            <option value="">Select unit</option>
+            <option value="kg">Kilogram (kg)</option>
+            <option value="g">Gram (g)</option>
+            <option value="L">Litre (L)</option>
+            <option value="ml">Millilitre (ml)</option>
+            <option value="piece">Piece</option>
+            <option value="packet">Packet</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="purchasePrice">Purchase Price (USD)</label>
+          <input
+            type="number"
+            id="purchasePrice"
+            min="0"
+            step="0.01"
+            placeholder="e.g. 50.00"
+            required
+          >
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" id="saveMaterialButton">
+          Save Material
+        </button>
+
+        <button type="button" id="cancelMaterialEdit" hidden>
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h3>Saved Materials</h3>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Material</th>
+            <th>Category</th>
+            <th>Purchase Quantity</th>
+            <th>Unit</th>
+            <th>Purchase Price</th>
+            <th>Unit Cost</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody id="materialsTableBody">
+          <tr>
+            <td colspan="7">No materials have been added yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
 
         <section class="view-section" id="recipes" hidden>
           <div class="view-placeholder">
