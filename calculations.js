@@ -63,27 +63,33 @@ function normaliseUnit(unit) {
 
   const value = unit.trim();
 
-  const aliases = {
-    L: "l",
-    litre: "l",
-    litres: "l",
-    liter: "l",
-    liters: "l",
-    gram: "g",
-    grams: "g",
-    kilogram: "kg",
-    kilograms: "kg",
-    millilitre: "ml",
-    millilitres: "ml",
-    milliliter: "ml",
-    milliliters: "ml",
-    pieces: "piece",
-    units: "unit",
-    packets: "packet"
-  };
+ 
+const aliases = {
+  l: "l",
+  litre: "l",
+  litres: "l",
+  liter: "l",
+  liters: "l",
+  g: "g",
+  gram: "g",
+  grams: "g",
+  kg: "kg",
+  kilogram: "kg",
+  kilograms: "kg",
+  ml: "ml",
+  millilitre: "ml",
+  millilitres: "ml",
+  milliliter: "ml",
+  milliliters: "ml",
+  piece: "piece",
+  pieces: "piece",
+  unit: "unit",
+  units: "unit",
+  packet: "packet",
+  packets: "packet"
+};
 
-  return aliases[value] || aliases[value.toLowerCase()] || value.toLowerCase();
-}
+return aliases[value.toLowerCase()] || value.toLowerCase();
 
 /* =========================================
    UNIT CONVERSION GROUPS
@@ -189,34 +195,7 @@ export function convertQuantity(quantity, fromUnit, toUnit) {
   ingredient cost.
 */
 
-export function calculateMaterialUnitCost(
-  purchasePrice,
-  purchaseQuantity,
-  purchaseUnit
-) {
-  const price = requireNonNegativeNumber(
-    purchasePrice,
-    "Purchase price"
-  );
-
-  const quantity = requirePositiveNumber(
-    purchaseQuantity,
-    "Purchase quantity"
-  );
-
-  const unitInfo = findUnitGroup(purchaseUnit);
-
-  const baseQuantity =
-    quantity * unitInfo.units[unitInfo.unit];
-
-  return price / baseQuantity;
-}
-
-/*
-  Calculate the cost of the quantity used
-  in a recipe.
-*/
-
+   
 export function calculateIngredientCost({
   purchasePrice,
   purchaseQuantity,
@@ -239,20 +218,29 @@ export function calculateIngredientCost({
     "Recipe quantity"
   );
 
+  // Calculate the cost per smallest compatible unit.
   const unitCost = calculateMaterialUnitCost(
     price,
     purchasedQuantity,
     purchaseUnit
   );
 
+  // Identify the base unit (g, ml, unit or packet).
+  const purchaseUnitInfo = findUnitGroup(purchaseUnit);
+
+  const baseUnit = Object.keys(purchaseUnitInfo.units)
+    .find(unit => purchaseUnitInfo.units[unit] === 1);
+
+  // Convert the recipe quantity into that base unit.
   const convertedQuantity = convertQuantity(
     usedQuantity,
     recipeUnit,
-    purchaseUnit
+    baseUnit
   );
 
   return roundMoney(unitCost * convertedQuantity);
 }
+
 
 /* =========================================
    RECIPE INGREDIENT COST
