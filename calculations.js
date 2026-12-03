@@ -196,7 +196,29 @@ export function convertQuantity(quantity, fromUnit, toUnit) {
   ingredient cost.
 */
 
-   
+function calculateMaterialUnitCost(
+  purchasePrice,
+  purchaseQuantity,
+  purchaseUnit
+) {
+  const price = requireNonNegativeNumber(
+    purchasePrice,
+    "Purchase price"
+  );
+
+  const quantity = requirePositiveNumber(
+    purchaseQuantity,
+    "Purchase quantity"
+  );
+
+  const purchase = findUnitGroup(purchaseUnit);
+
+  const baseQuantity =
+    quantity * purchase.units[purchase.unit];
+
+  return price / baseQuantity;
+}   
+
 export function calculateIngredientCost({
   purchasePrice,
   purchaseQuantity,
