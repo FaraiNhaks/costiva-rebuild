@@ -90,6 +90,7 @@ const aliases = {
 };
 
 return aliases[value.toLowerCase()] || value.toLowerCase();
+   }
 
 /* =========================================
    UNIT CONVERSION GROUPS
