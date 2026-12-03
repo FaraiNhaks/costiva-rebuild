@@ -694,4 +694,22 @@ tbody tr:hover {
     font-size: 13px;
   }
 }
+/* RECIPES - INGREDIENT QUANTITY LAYOUT */
 
+#recipes .ingredient-quantity-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+#recipes .ingredient-quantity-row .form-group {
+  min-width: 0;
+}
+
+@media (max-width: 380px) {
+  #recipes .ingredient-quantity-row {
+    gap: 10px;
+  }
+}
