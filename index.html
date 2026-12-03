@@ -363,13 +363,210 @@
 
 
 
-        <section class="view-section" id="recipes" hidden>
-          <div class="view-placeholder">
-            <h2>Recipe Management</h2>
-            <p>Create recipes and manage their ingredients.</p>
-            <span>Coming in a later development stage.</span>
-          </div>
-        </section>
+       
+<section id="recipes" hidden>
+  <div class="page-heading">
+    <h2>Recipe Management</h2>
+    <p>Create recipes, add ingredients and calculate production costs.</p>
+  </div>
+
+  <div class="panel">
+    <h3 id="recipeFormTitle">Create New Recipe</h3>
+
+    <form id="recipeForm">
+      <input type="hidden" id="recipeId">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="recipeName">Recipe Name</label>
+          <input
+            type="text"
+            id="recipeName"
+            placeholder="e.g. Chicken Burger"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="recipeCategory">Category</label>
+          <select id="recipeCategory" required>
+            <option value="">Select category</option>
+            <option value="Main Meals">Main Meals</option>
+            <option value="Bakery">Bakery</option>
+            <option value="Desserts">Desserts</option>
+            <option value="Beverages">Beverages</option>
+            <option value="Sauces and Condiments">Sauces and Condiments</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="recipeYieldQuantity">Batch Yield</label>
+          <input
+            type="number"
+            id="recipeYieldQuantity"
+            min="0.001"
+            step="any"
+            placeholder="e.g. 10"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="recipeYieldUnit">Yield Unit</label>
+          <select id="recipeYieldUnit" required>
+            <option value="">Select yield unit</option>
+            <option value="portions">Portions</option>
+            <option value="servings">Servings</option>
+            <option value="pieces">Pieces</option>
+            <option value="burgers">Burgers</option>
+            <option value="slices">Slices</option>
+            <option value="bottles">Bottles</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="recipeDescription">Description (Optional)</label>
+          <input
+            type="text"
+            id="recipeDescription"
+            placeholder="Brief recipe description"
+          >
+        </div>
+
+      </div>
+
+      <div class="divider"></div>
+
+      <h3>Add Recipe Ingredients</h3>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="ingredientMaterial">Select Material</label>
+          <select id="ingredientMaterial" required>
+            <option value="">Select saved material</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="ingredientQuantity">Quantity Required</label>
+          <input
+            type="number"
+            id="ingredientQuantity"
+            min="0.001"
+            step="any"
+            placeholder="e.g. 250"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="ingredientUnit">Measurement Unit</label>
+          <select id="ingredientUnit" required>
+            <option value="">Select unit</option>
+            <option value="g">Gram (g)</option>
+            <option value="kg">Kilogram (kg)</option>
+            <option value="ml">Millilitre (ml)</option>
+            <option value="l">Litre (L)</option>
+            <option value="piece">Piece</option>
+            <option value="unit">Unit</option>
+            <option value="packet">Packet</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button type="button" id="addIngredientButton">
+          Add Ingredient
+        </button>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Ingredient</th>
+              <th>Quantity</th>
+              <th>Unit</th>
+              <th>Cost</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody id="recipeIngredientsTableBody">
+            <tr>
+              <td colspan="5">No ingredients added yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="recipe-cost-summary">
+        <h3>Recipe Cost Summary</h3>
+
+        <p>
+          Total Ingredient Cost:
+          <strong id="recipeIngredientTotal">$0.00</strong>
+        </p>
+
+        <p>
+          Total Batch Cost:
+          <strong id="recipeBatchTotal">$0.00</strong>
+        </p>
+
+        <p>
+          Cost Per Yield Unit:
+          <strong id="recipeUnitCost">$0.00</strong>
+        </p>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" id="saveRecipeButton">
+          Save Recipe
+        </button>
+
+        <button type="button" id="cancelRecipeEdit" hidden>
+          Cancel
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <div class="panel">
+    <h3>Saved Recipes</h3>
+
+    <p class="table-instruction">
+      Select a recipe name to view or update its details.
+    </p>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Recipe</th>
+            <th>Category</th>
+            <th>Batch Yield</th>
+            <th>Ingredient Cost</th>
+            <th>Cost Per Unit</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody id="recipesTableBody">
+          <tr>
+            <td colspan="6">No recipes have been added yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
 
         <section class="view-section" id="calculator" hidden>
           <div class="view-placeholder">
