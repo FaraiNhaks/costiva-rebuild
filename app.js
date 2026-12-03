@@ -47,18 +47,12 @@ function showStatus(message, type = "success") {
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
 
-    if (elements.mainContent) {
-      elements.mainContent.prepend(status);
-    }
+    elements.mainContent?.prepend(status);
   }
 
   status.textContent = message;
 
-  status.classList.remove(
-    "status-success",
-    "status-error"
-  );
-
+  status.classList.remove("status-success", "status-error");
   status.classList.add(
     type === "error" ? "status-error" : "status-success"
   );
@@ -190,7 +184,6 @@ function openMobileMenu() {
   if (!elements.sidebar) return;
 
   elements.sidebar.classList.add("open");
-
   elements.menuToggle?.setAttribute("aria-expanded", "true");
 }
 
@@ -198,7 +191,6 @@ function closeMobileMenu() {
   if (!elements.sidebar) return;
 
   elements.sidebar.classList.remove("open");
-
   elements.menuToggle?.setAttribute("aria-expanded", "false");
 }
 
@@ -222,7 +214,6 @@ function setupNavigation() {
   if (elements.menuToggle) {
     elements.menuToggle.setAttribute("aria-controls", "sidebar");
     elements.menuToggle.setAttribute("aria-expanded", "false");
-
     elements.menuToggle.addEventListener("click", toggleMobileMenu);
   }
 
@@ -304,7 +295,6 @@ const materialElements = {
 
 async function refreshMaterials() {
   const materials = await getAllRecords("materials");
-
   const recipes = await getAllRecords("recipes");
 
   renderMaterials(materials);
@@ -330,15 +320,29 @@ function renderMaterials(materials) {
     return;
   }
 
-  materials.sort((a, b) =>
-    a.name.localeCompare(b.name)
-  );
+  materials.sort((a, b) => a.name.localeCompare(b.name));
 
   materials.forEach((material) => {
     const row = document.createElement("tr");
 
+    // Material name is now the selection control.
+    const nameCell = document.createElement("td");
+    const selectButton = document.createElement("button");
+
+    selectButton.type = "button";
+    selectButton.textContent = material.name;
+    selectButton.className = "material-select-button";
+    selectButton.dataset.action = "select";
+    selectButton.dataset.id = material.id;
+    selectButton.setAttribute(
+      "aria-label",
+      `Select ${material.name} to view or change its details`
+    );
+
+    nameCell.appendChild(selectButton);
+    row.appendChild(nameCell);
+
     const values = [
-      material.name,
       material.category,
       material.purchaseQuantity,
       material.purchaseUnit,
@@ -352,21 +356,21 @@ function renderMaterials(materials) {
       row.appendChild(cell);
     });
 
+    // Only the Delete action remains in the table.
     const actions = document.createElement("td");
-
-    const editButton = document.createElement("button");
-    editButton.type = "button";
-    editButton.textContent = "Edit";
-    editButton.dataset.action = "edit";
-    editButton.dataset.id = material.id;
-
     const deleteButton = document.createElement("button");
+
     deleteButton.type = "button";
     deleteButton.textContent = "Delete";
+    deleteButton.className = "delete-material-button";
     deleteButton.dataset.action = "delete";
     deleteButton.dataset.id = material.id;
+    deleteButton.setAttribute(
+      "aria-label",
+      `Delete ${material.name}`
+    );
 
-    actions.append(editButton, deleteButton);
+    actions.appendChild(deleteButton);
     row.appendChild(actions);
 
     table.appendChild(row);
@@ -393,7 +397,9 @@ function readMaterialForm() {
   }
 
   if (!Number.isFinite(quantity) || quantity <= 0) {
-    throw new Error("Purchase quantity must be greater than zero.");
+    throw new Error(
+      "Total content of package must be greater than zero."
+    );
   }
 
   if (!unit) {
@@ -417,21 +423,19 @@ function readMaterialForm() {
 }
 
 /* =========================================
-   MATERIALS - ADD AND EDIT
+   MATERIALS - ADD AND UPDATE
    ========================================= */
 
 async function handleMaterialSubmit(event) {
   event.preventDefault();
 
-  if (!materialElements.form) return;
+  if (!materialElements.form || !materialElements.saveButton) return;
 
   materialElements.saveButton.disabled = true;
 
   try {
     const formData = readMaterialForm();
-
     const materials = await getAllRecords("materials");
-
     const existingId = materialElements.id.value;
 
     const duplicate = materials.find((material) =>
@@ -440,9 +444,7 @@ async function handleMaterialSubmit(event) {
     );
 
     if (duplicate) {
-      throw new Error(
-        "A material with this name already exists."
-      );
+      throw new Error("A material with this name already exists.");
     }
 
     const existingMaterial = existingId
@@ -451,7 +453,7 @@ async function handleMaterialSubmit(event) {
 
     if (existingId && !existingMaterial) {
       throw new Error(
-        "The material being edited could not be found. Please refresh the page."
+        "The selected material could not be found. Please refresh the page."
       );
     }
 
@@ -469,7 +471,7 @@ async function handleMaterialSubmit(event) {
 
     showStatus(
       existingId
-        ? "Material updated and saved successfully."
+        ? "Material changes saved successfully."
         : "Material added and saved successfully."
     );
 
@@ -487,10 +489,10 @@ async function handleMaterialSubmit(event) {
 }
 
 /* =========================================
-   MATERIALS - EDIT FORM
+   MATERIALS - SELECT AND POPULATE FORM
    ========================================= */
 
-function editMaterial(material) {
+function selectMaterial(material) {
   materialElements.id.value = material.id;
   materialElements.name.value = material.name;
   materialElements.category.value = material.category;
@@ -498,8 +500,8 @@ function editMaterial(material) {
   materialElements.unit.value = material.purchaseUnit;
   materialElements.price.value = material.purchasePrice;
 
-  materialElements.title.textContent = "Edit Material";
-  materialElements.saveButton.textContent = "Update Material";
+  materialElements.title.textContent = "Update Material";
+  materialElements.saveButton.textContent = "Save Changes";
   materialElements.cancelButton.hidden = false;
 
   materialElements.name.focus();
@@ -508,7 +510,15 @@ function editMaterial(material) {
     top: 0,
     behavior: "smooth"
   });
+
+  showStatus(
+    `${material.name} selected. You can now make changes.`
+  );
 }
+
+/* =========================================
+   MATERIALS - RESET FORM
+   ========================================= */
 
 function resetMaterialForm() {
   materialElements.form?.reset();
@@ -592,20 +602,22 @@ function setupMaterials() {
     if (!id) return;
 
     try {
-      const materials = await getAllRecords("materials");
-
-      const material = materials.find((item) => item.id === id);
-
-      if (!material) {
-        throw new Error("The selected material could not be found.");
-      }
-
-      if (action === "edit") {
-        editMaterial(material);
-      }
-
       if (action === "delete") {
         await removeMaterial(id);
+        return;
+      }
+
+      if (action === "select") {
+        const materials = await getAllRecords("materials");
+        const material = materials.find((item) => item.id === id);
+
+        if (!material) {
+          throw new Error(
+            "The selected material could not be found. Please refresh the page."
+          );
+        }
+
+        selectMaterial(material);
       }
 
     } catch (error) {
@@ -697,7 +709,6 @@ async function startCostiva() {
   setupMaterials();
 
   await initialiseDatabase();
-
   await registerServiceWorker();
 
   console.info(`${APP_NAME} initialisation completed.`);
