@@ -9,6 +9,10 @@ import {
   deleteRecord
 } from "./db.js";
 
+import {
+  calculateIngredientCost
+} from "./calculations.js";
+
 /* =========================================
    APPLICATION CONFIGURATION
    ========================================= */
