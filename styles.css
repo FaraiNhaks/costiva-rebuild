@@ -584,3 +584,114 @@ tbody tr:hover {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* =========================================
+   COSTIVA - RECIPES MODULE
+   ========================================= */
+
+#recipes .page-heading {
+  margin-bottom: 24px;
+}
+
+#recipes .panel {
+  margin-bottom: 24px;
+}
+
+#recipes .panel h3 {
+  color: var(--primary-dark);
+}
+
+#recipes .divider {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 26px 0;
+}
+
+#recipes #addIngredientButton {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+#recipes #addIngredientButton:hover {
+  background: #b48635;
+}
+
+#recipes .recipe-cost-summary {
+  background: var(--primary-light);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-top: 24px;
+}
+
+#recipes .recipe-cost-summary h3 {
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+#recipes .recipe-cost-summary p {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+#recipes .recipe-cost-summary p:last-child {
+  border-bottom: 0;
+}
+
+#recipes .recipe-cost-summary strong {
+  color: var(--primary-dark);
+  white-space: nowrap;
+}
+
+#recipes .table-container {
+  margin-top: 16px;
+}
+
+#recipes table {
+  width: 100%;
+}
+
+#recipes th,
+#recipes td {
+  vertical-align: middle;
+}
+
+#recipes .form-actions {
+  flex-wrap: wrap;
+}
+
+/* Recipes mobile layout */
+
+@media (max-width: 650px) {
+  #recipes .recipe-cost-summary {
+    padding: 15px;
+  }
+
+  #recipes .recipe-cost-summary p {
+    align-items: flex-start;
+    font-size: 14px;
+  }
+
+  #recipes .recipe-cost-summary strong {
+    text-align: right;
+  }
+
+  #recipes .table-container {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 380px) {
+  #recipes .recipe-cost-summary p {
+    font-size: 13px;
+  }
+}
+
