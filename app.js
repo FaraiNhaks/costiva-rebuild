@@ -329,6 +329,274 @@ const recipeElements = {
 
 let currentRecipeIngredients = [];
 
+
+/* =========================================
+   RECIPES - LOAD MATERIALS
+   ========================================= */
+
+async function refreshRecipeMaterialOptions() {
+  const select = recipeElements.ingredientMaterial;
+
+  if (!select) return;
+
+  const materials = await getAllRecords("materials");
+
+  select.replaceChildren();
+
+  const defaultOption = document.createElement("option");
+  defaultOption.value = "";
+  defaultOption.textContent = "Select saved material";
+
+  select.appendChild(defaultOption);
+
+  materials.sort((a, b) => a.name.localeCompare(b.name));
+
+  materials.forEach((material) => {
+    const option = document.createElement("option");
+
+    option.value = material.id;
+    option.textContent =
+      `${material.name} (${formatCurrency(material.unitCost, 6)} / ${material.baseUnit})`;
+
+    select.appendChild(option);
+  });
+}
+
+/* =========================================
+   RECIPES - CALCULATE INGREDIENT COSTS
+   ========================================= */
+
+function calculateCurrentRecipeCosts(materials) {
+  let total = 0;
+
+  const ingredientCosts = currentRecipeIngredients.map((ingredient) => {
+    const material = materials.find(
+      (item) => item.id === ingredient.materialId
+    );
+
+    if (!material) {
+      throw new Error(
+        `${ingredient.materialName} could not be found in Materials.`
+      );
+    }
+
+    const cost = calculateIngredientCost({
+      purchasePrice: material.purchasePrice,
+      purchaseQuantity: material.purchaseQuantity,
+      purchaseUnit: material.purchaseUnit,
+      recipeQuantity: ingredient.quantity,
+      recipeUnit: ingredient.unit
+    });
+
+    total += cost;
+
+    return cost;
+  });
+
+  const yieldQuantity = Number(recipeElements.yieldQuantity.value);
+
+  const unitCost =
+    Number.isFinite(yieldQuantity) && yieldQuantity > 0
+      ? total / yieldQuantity
+      : 0;
+
+  return {
+    total,
+    unitCost,
+    ingredientCosts
+  };
+}
+
+/* =========================================
+   RECIPES - UPDATE COST SUMMARY
+   ========================================= */
+
+async function updateRecipeCostSummary() {
+  try {
+    const materials = await getAllRecords("materials");
+
+    const costs = calculateCurrentRecipeCosts(materials);
+
+    if (recipeElements.ingredientTotal) {
+      recipeElements.ingredientTotal.textContent =
+        formatCurrency(costs.total);
+    }
+
+    if (recipeElements.batchTotal) {
+      recipeElements.batchTotal.textContent =
+        formatCurrency(costs.total);
+    }
+
+    if (recipeElements.unitCost) {
+      recipeElements.unitCost.textContent =
+        formatCurrency(costs.unitCost);
+    }
+
+    return costs;
+
+  } catch (error) {
+    console.error("Costiva recipe costing error:", error);
+
+    showStatus(
+      error.message || "Recipe costs could not be calculated.",
+      "error"
+    );
+
+    throw error;
+  }
+}
+
+/* =========================================
+   RECIPES - DISPLAY INGREDIENTS
+   ========================================= */
+
+async function renderRecipeIngredients() {
+  const table = recipeElements.ingredientsTable;
+
+  if (!table) return;
+
+  table.replaceChildren();
+
+  if (currentRecipeIngredients.length === 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 5;
+    cell.textContent = "No ingredients added yet.";
+
+    row.appendChild(cell);
+    table.appendChild(row);
+
+    await updateRecipeCostSummary();
+    return;
+  }
+
+  const materials = await getAllRecords("materials");
+
+  const costs = calculateCurrentRecipeCosts(materials);
+
+  currentRecipeIngredients.forEach((ingredient, index) => {
+    const row = document.createElement("tr");
+
+    const values = [
+      ingredient.materialName,
+      ingredient.quantity,
+      ingredient.unit,
+      formatCurrency(costs.ingredientCosts[index])
+    ];
+
+    values.forEach((value) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    const actionCell = document.createElement("td");
+    const removeButton = document.createElement("button");
+
+    removeButton.type = "button";
+    removeButton.textContent = "Remove";
+    removeButton.dataset.action = "remove-ingredient";
+    removeButton.dataset.index = index;
+    removeButton.className = "delete-material-button";
+
+    actionCell.appendChild(removeButton);
+    row.appendChild(actionCell);
+
+    table.appendChild(row);
+  });
+
+  await updateRecipeCostSummary();
+}
+
+/* =========================================
+   RECIPES - ADD INGREDIENT
+   ========================================= */
+
+async function addRecipeIngredient() {
+  try {
+    const materialId = recipeElements.ingredientMaterial.value;
+    const quantity = Number(recipeElements.ingredientQuantity.value);
+    const unit = recipeElements.ingredientUnit.value;
+
+    if (!materialId) {
+      throw new Error("Please select a material.");
+    }
+
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      throw new Error("Ingredient quantity must be greater than zero.");
+    }
+
+    if (!unit) {
+      throw new Error("Please select a measurement unit.");
+    }
+
+    const materials = await getAllRecords("materials");
+
+    const material = materials.find(
+      (item) => item.id === materialId
+    );
+
+    if (!material) {
+      throw new Error("The selected material could not be found.");
+    }
+
+    // Validate measurement compatibility before adding.
+    calculateIngredientCost({
+      purchasePrice: material.purchasePrice,
+      purchaseQuantity: material.purchaseQuantity,
+      purchaseUnit: material.purchaseUnit,
+      recipeQuantity: quantity,
+      recipeUnit: unit
+    });
+
+    currentRecipeIngredients.push({
+      materialId: material.id,
+      materialName: material.name,
+      quantity,
+      unit
+    });
+
+    recipeElements.ingredientQuantity.value = "";
+    recipeElements.ingredientMaterial.value = "";
+    recipeElements.ingredientUnit.value = "";
+
+    await renderRecipeIngredients();
+
+    showStatus(`${material.name} added to the recipe.`);
+
+  } catch (error) {
+    console.error("Costiva add ingredient error:", error);
+
+    showStatus(
+      error.message || "The ingredient could not be added.",
+      "error"
+    );
+  }
+}
+
+/* =========================================
+   RECIPES - REMOVE INGREDIENT
+   ========================================= */
+
+async function removeRecipeIngredient(index) {
+  if (
+    !Number.isInteger(index) ||
+    index < 0 ||
+    index >= currentRecipeIngredients.length
+  ) {
+    showStatus("The selected ingredient could not be found.", "error");
+    return;
+  }
+
+  const removed = currentRecipeIngredients.splice(index, 1);
+
+  await renderRecipeIngredients();
+
+  showStatus(`${removed[0].materialName} removed from the recipe.`);
+}
+
+
 /* =========================================
    MATERIALS - DISPLAY
    ========================================= */
