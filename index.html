@@ -389,19 +389,6 @@
         </div>
 
         <div class="form-group">
-          <label for="recipeCategory">Category</label>
-          <select id="recipeCategory" required>
-            <option value="">Select category</option>
-            <option value="Main Meals">Main Meals</option>
-            <option value="Bakery">Bakery</option>
-            <option value="Desserts">Desserts</option>
-            <option value="Beverages">Beverages</option>
-            <option value="Sauces and Condiments">Sauces and Condiments</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-
-        <div class="form-group">
           <label for="recipeYieldQuantity">Batch Yield</label>
           <input
             type="number"
@@ -411,20 +398,6 @@
             placeholder="e.g. 10"
             required
           >
-        </div>
-
-        <div class="form-group">
-          <label for="recipeYieldUnit">Yield Unit</label>
-          <select id="recipeYieldUnit" required>
-            <option value="">Select yield unit</option>
-            <option value="portions">Portions</option>
-            <option value="servings">Servings</option>
-            <option value="pieces">Pieces</option>
-            <option value="burgers">Burgers</option>
-            <option value="slices">Slices</option>
-            <option value="bottles">Bottles</option>
-            <option value="other">Other</option>
-          </select>
         </div>
 
         <div class="form-group">
@@ -442,87 +415,42 @@
 
       <h3>Add Recipe Ingredients</h3>
 
-      <div class="form-grid">
+   <div class="form-grid">
+  <div class="form-group">
+    <label for="ingredientMaterial">Select Material</label>
+    <select id="ingredientMaterial" required>
+      <option value="">Select saved material</option>
+    </select>
+  </div>
 
-        <div class="form-group">
-          <label for="ingredientMaterial">Select Material</label>
-          <select id="ingredientMaterial" required>
-            <option value="">Select saved material</option>
-          </select>
-        </div>
+  <div class="ingredient-quantity-row">
+    <div class="form-group">
+      <label for="ingredientQuantity">Quantity Required</label>
+      <input
+        type="number"
+        id="ingredientQuantity"
+        min="0.001"
+        step="any"
+        placeholder="e.g. 250"
+        required
+      >
+    </div>
 
-        <div class="form-group">
-          <label for="ingredientQuantity">Quantity Required</label>
-          <input
-            type="number"
-            id="ingredientQuantity"
-            min="0.001"
-            step="any"
-            placeholder="e.g. 250"
-            required
-          >
-        </div>
-
-        <div class="form-group">
-          <label for="ingredientUnit">Measurement Unit</label>
-          <select id="ingredientUnit" required>
-            <option value="">Select unit</option>
-            <option value="g">Gram (g)</option>
-            <option value="kg">Kilogram (kg)</option>
-            <option value="ml">Millilitre (ml)</option>
-            <option value="l">Litre (L)</option>
-            <option value="piece">Piece</option>
-            <option value="unit">Unit</option>
-            <option value="packet">Packet</option>
-          </select>
-        </div>
-
-      </div>
-
-      <div class="form-actions">
-        <button type="button" id="addIngredientButton">
-          Add Ingredient
-        </button>
-      </div>
-
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>Ingredient</th>
-              <th>Quantity</th>
-              <th>Unit</th>
-              <th>Cost</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-
-          <tbody id="recipeIngredientsTableBody">
-            <tr>
-              <td colspan="5">No ingredients added yet.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="recipe-cost-summary">
-        <h3>Recipe Cost Summary</h3>
-
-        <p>
-          Total Ingredient Cost:
-          <strong id="recipeIngredientTotal">$0.00</strong>
-        </p>
-
-        <p>
-          Total Batch Cost:
-          <strong id="recipeBatchTotal">$0.00</strong>
-        </p>
-
-        <p>
-          Cost Per Yield Unit:
-          <strong id="recipeUnitCost">$0.00</strong>
-        </p>
-      </div>
+    <div class="form-group">
+      <label for="ingredientUnit">Measurement Unit</label>
+      <select id="ingredientUnit" required>
+        <option value="">Select unit</option>
+        <option value="g">Gram (g)</option>
+        <option value="kg">Kilogram (kg)</option>
+        <option value="ml">Millilitre (ml)</option>
+        <option value="l">Litre (L)</option>
+        <option value="piece">Piece</option>
+        <option value="unit">Unit</option>
+        <option value="packet">Packet</option>
+      </select>
+    </div>
+  </div>
+</div>
 
       <div class="form-actions">
         <button type="submit" id="saveRecipeButton">
@@ -546,20 +474,19 @@
 
     <div class="table-container">
       <table>
-        <thead>
-          <tr>
-            <th>Recipe</th>
-            <th>Category</th>
-            <th>Batch Yield</th>
-            <th>Ingredient Cost</th>
-            <th>Cost Per Unit</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
+<thead>
+  <tr>
+    <th>Recipe</th>
+    <th>Batch Yield</th>
+    <th>Ingredient Cost</th>
+    <th>Cost Per Unit</th>
+    <th>Actions</th>
+  </tr>
+</thead>
 
         <tbody id="recipesTableBody">
           <tr>
-            <td colspan="6">No recipes have been added yet.</td>
+            <td colspan="5">No recipes have been added yet.</td>
           </tr>
         </tbody>
       </table>
