@@ -598,6 +598,57 @@ async function removeRecipeIngredient(index) {
 
 
 /* =========================================
+   RECIPES - EVENT HANDLERS
+   ========================================= */
+
+async function setupRecipeIngredientEvents() {
+
+  // Connect the Add Ingredient button.
+  recipeElements.addIngredientButton?.addEventListener(
+    "click",
+    addRecipeIngredient
+  );
+
+  // Connect the Remove buttons in the ingredients table.
+  recipeElements.ingredientsTable?.addEventListener(
+    "click",
+    async (event) => {
+      const button = event.target.closest(
+        'button[data-action="remove-ingredient"]'
+      );
+
+      if (!button) return;
+
+      const index = Number(button.dataset.index);
+
+      try {
+        await removeRecipeIngredient(index);
+      } catch (error) {
+        console.error("Costiva ingredient removal error:", error);
+
+        showStatus(
+          error.message || "The ingredient could not be removed.",
+          "error"
+        );
+      }
+    }
+  );
+
+  // Load saved materials into the ingredient dropdown.
+  try {
+    await refreshRecipeMaterialOptions();
+  } catch (error) {
+    console.error("Costiva material dropdown error:", error);
+
+    showStatus(
+      "Saved materials could not be loaded into Recipes.",
+      "error"
+    );
+  }
+}
+
+
+/* =========================================
    MATERIALS - DISPLAY
    ========================================= */
 
@@ -1017,6 +1068,9 @@ async function startCostiva() {
   setupMaterials();
 
   await initialiseDatabase();
+
+  await setupRecipeIngredientEvents();
+
   await registerServiceWorker();
 
   console.info(`${APP_NAME} initialisation completed.`);
