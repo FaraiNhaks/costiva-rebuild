@@ -4,12 +4,19 @@
    ========================================= */
 
 /*
-  All monetary calculations use decimal
-  arithmetic rounded to two decimal places.
+  Monetary totals are rounded to two decimal
+  places.
+
+  Material unit costs retain their precision
+  until the ingredient cost is calculated.
 
   Profit margin is calculated from selling price,
   not from production cost (markup).
 */
+
+/* =========================================
+   VALIDATION AND ROUNDING
+   ========================================= */
 
 function roundMoney(value) {
   if (!Number.isFinite(value)) {
@@ -40,18 +47,64 @@ function requireNonNegativeNumber(value, fieldName) {
 }
 
 /* =========================================
-   UNIT CONVERSIONS
+   UNIT NORMALISATION
    ========================================= */
 
 /*
-  Compatible measurement conversions.
+  Normalise unit labels so existing Materials
+  records using "L" remain compatible with
+  calculations expecting "l".
+*/
 
-  Weight: kg and g
-  Volume: litres and ml
-  Count: unit and piece
+function normaliseUnit(unit) {
+  if (typeof unit !== "string" || !unit.trim()) {
+    throw new Error("A valid measurement unit is required.");
+  }
 
-  Weight and volume are not interchangeable
-  without a specific ingredient conversion factor.
+  const value = unit.trim();
+
+  const aliases = {
+    L: "l",
+    litre: "l",
+    litres: "l",
+    liter: "l",
+    liters: "l",
+    gram: "g",
+    grams: "g",
+    kilogram: "kg",
+    kilograms: "kg",
+    millilitre: "ml",
+    millilitres: "ml",
+    milliliter: "ml",
+    milliliters: "ml",
+    pieces: "piece",
+    units: "unit",
+    packets: "packet"
+  };
+
+  return aliases[value] || aliases[value.toLowerCase()] || value.toLowerCase();
+}
+
+/* =========================================
+   UNIT CONVERSION GROUPS
+   ========================================= */
+
+/*
+  Weight:
+    kg and g
+
+  Volume:
+    l and ml
+
+  Count:
+    piece and unit
+
+  Packaging:
+    packet
+
+  Packets are kept separate from pieces.
+  Weight, volume and count are not interchangeable
+  without a specific conversion factor.
 */
 
 const UNIT_GROUPS = {
@@ -68,14 +121,21 @@ const UNIT_GROUPS = {
   count: {
     unit: 1,
     piece: 1
+  },
+
+  packaging: {
+    packet: 1
   }
 };
 
 function findUnitGroup(unit) {
+  const normalised = normaliseUnit(unit);
+
   for (const [groupName, units] of Object.entries(UNIT_GROUPS)) {
-    if (Object.hasOwn(units, unit)) {
+    if (Object.hasOwn(units, normalised)) {
       return {
         groupName,
+        unit: normalised,
         units
       };
     }
@@ -83,6 +143,10 @@ function findUnitGroup(unit) {
 
   throw new Error(`Unsupported measurement unit: ${unit}`);
 }
+
+/* =========================================
+   UNIT CONVERSIONS
+   ========================================= */
 
 export function convertQuantity(quantity, fromUnit, toUnit) {
   const amount = requirePositiveNumber(quantity, "Quantity");
@@ -97,9 +161,9 @@ export function convertQuantity(quantity, fromUnit, toUnit) {
     );
   }
 
-  const baseQuantity = amount * from.units[fromUnit];
+  const baseQuantity = amount * from.units[from.unit];
 
-  return baseQuantity / to.units[toUnit];
+  return baseQuantity / to.units[to.unit];
 }
 
 /* =========================================
@@ -108,12 +172,21 @@ export function convertQuantity(quantity, fromUnit, toUnit) {
 
 /*
   Example:
-  Purchase 1 kg flour for $50.
 
-  Cost per gram = $50 / 1000 = $0.05
+  Purchase 1 kg flour for $65.
+
+  Cost per gram:
+  65 / 1000 = $0.065
 
   Recipe uses 100 g:
-  Ingredient cost = $5.00
+
+  Ingredient cost:
+  100 x 0.065 = $6.50
+
+  IMPORTANT:
+  Unit cost is NOT rounded to two decimals.
+  Rounding happens when calculating the actual
+  ingredient cost.
 */
 
 export function calculateMaterialUnitCost(
@@ -134,9 +207,9 @@ export function calculateMaterialUnitCost(
   const unitInfo = findUnitGroup(purchaseUnit);
 
   const baseQuantity =
-    quantity * unitInfo.units[purchaseUnit];
+    quantity * unitInfo.units[unitInfo.unit];
 
-  return roundMoney(price / baseQuantity);
+  return price / baseQuantity;
 }
 
 /*
@@ -189,7 +262,7 @@ export function calculateIngredientCost({
   Each ingredient must provide:
 
   {
-    purchasePrice: 50,
+    purchasePrice: 65,
     purchaseQuantity: 1,
     purchaseUnit: "kg",
     recipeQuantity: 100,
@@ -284,8 +357,6 @@ export function calculateOverhead(
   - fixed amount per batch
   - percentage of ingredient cost
   - a combination of both
-
-  Each overhead must specify its type.
 */
 
 export function calculateRecipeCost({
