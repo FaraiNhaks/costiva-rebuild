@@ -294,6 +294,42 @@ const materialElements = {
 };
 
 /* =========================================
+   RECIPES - ELEMENTS
+   ========================================= */
+
+const recipeElements = {
+  form: document.getElementById("recipeForm"),
+  id: document.getElementById("recipeId"),
+  name: document.getElementById("recipeName"),
+  category: document.getElementById("recipeCategory"),
+  yieldQuantity: document.getElementById("recipeYieldQuantity"),
+  yieldUnit: document.getElementById("recipeYieldUnit"),
+  description: document.getElementById("recipeDescription"),
+
+  ingredientMaterial: document.getElementById("ingredientMaterial"),
+  ingredientQuantity: document.getElementById("ingredientQuantity"),
+  ingredientUnit: document.getElementById("ingredientUnit"),
+  addIngredientButton: document.getElementById("addIngredientButton"),
+  ingredientsTable: document.getElementById("recipeIngredientsTableBody"),
+
+  ingredientTotal: document.getElementById("recipeIngredientTotal"),
+  batchTotal: document.getElementById("recipeBatchTotal"),
+  unitCost: document.getElementById("recipeUnitCost"),
+
+  recipesTable: document.getElementById("recipesTableBody"),
+  title: document.getElementById("recipeFormTitle"),
+  saveButton: document.getElementById("saveRecipeButton"),
+  cancelButton: document.getElementById("cancelRecipeEdit")
+};
+
+/*
+  Temporary ingredient list for the recipe
+  currently being created or edited.
+*/
+
+let currentRecipeIngredients = [];
+
+/* =========================================
    MATERIALS - DISPLAY
    ========================================= */
 
