@@ -4,24 +4,25 @@
    ========================================= */
 
 :root {
-  --primary: #315b50;
-  --primary-dark: #24473e;
-  --primary-light: #e8f1ed;
-  --accent: #d9a441;
+  --primary: #245d3c;
+  --primary-dark: #19472d;
+  --primary-light: #e8f0e8;
+  --accent: #c99b45;
+  --accent-light: #f6efdf;
 
-  --background: #f5f7f6;
+  --background: #f4f0e5;
   --surface: #ffffff;
-  --text: #25332f;
-  --muted: #77847f;
-  --border: #e3e9e6;
+  --text: #343a35;
+  --muted: #788078;
+  --border: #e2e6dc;
 
   --success: #27845c;
   --danger: #c84b4b;
+  --danger-light: #fbeeee;
 
   --sidebar-width: 250px;
-
   --radius: 14px;
-  --shadow: 0 3px 14px rgba(30, 55, 45, 0.06);
+  --shadow: 0 3px 14px rgba(30, 55, 45, 0.07);
 }
 
 * {
@@ -115,14 +116,13 @@ button {
   transition: background 0.2s, color 0.2s;
 }
 
-.nav-button:hover {
+.nav-button:hover,
+.nav-button.active {
   background: var(--primary-light);
   color: var(--primary);
 }
 
 .nav-button.active {
-  background: var(--primary-light);
-  color: var(--primary);
   font-weight: 700;
 }
 
@@ -197,7 +197,7 @@ button {
 .welcome-panel p {
   max-width: 600px;
   margin: 0;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .stats-grid {
@@ -294,7 +294,7 @@ button {
   border: 1px solid transparent;
   border-radius: 9px;
   font-weight: 600;
-  transition: background 0.2s;
+  transition: background 0.2s, border-color 0.2s;
 }
 
 .btn-primary {
@@ -312,9 +312,23 @@ button {
   color: var(--text);
 }
 
+.btn-secondary:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
 .btn-danger {
   background: var(--danger);
   color: white;
+}
+
+.btn-danger:hover {
+  background: #a93636;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* =========================================
@@ -356,7 +370,7 @@ button {
 .form-group select:focus,
 .form-group textarea:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(49, 91, 80, 0.1);
+  box-shadow: 0 0 0 3px rgba(36, 93, 60, 0.12);
 }
 
 .form-actions {
@@ -367,7 +381,7 @@ button {
 }
 
 /* =========================================
-   TABLES
+   MATERIALS TABLE
    ========================================= */
 
 .table-wrapper {
@@ -375,6 +389,7 @@ button {
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: 10px;
+  background: white;
 }
 
 table {
@@ -392,10 +407,63 @@ td {
 }
 
 th {
-  background: #f7f9f8;
-  color: var(--muted);
+  background: #f1f4ed;
+  color: var(--primary-dark);
   font-size: 12px;
   font-weight: 700;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr:hover {
+  background: #fafbf8;
+}
+
+.table-instruction {
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Clickable material name */
+
+.material-select-button {
+  padding: 3px 0;
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: color 0.2s, text-decoration-color 0.2s;
+}
+
+.material-select-button:hover {
+  color: var(--primary-dark);
+  text-decoration-color: var(--primary);
+}
+
+/* Delete button */
+
+.delete-material-button {
+  min-height: 34px;
+  padding: 6px 11px;
+  border: 1px solid #edcaca;
+  border-radius: 7px;
+  background: var(--danger-light);
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.delete-material-button:hover {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: white;
 }
 
 /* =========================================
@@ -413,6 +481,7 @@ th {
 .status-message {
   margin-top: 12px;
   padding: 12px 14px;
+  border: 1px solid #dce8dc;
   border-radius: 9px;
   background: var(--primary-light);
   color: var(--primary-dark);
@@ -498,6 +567,10 @@ th {
 
   .form-grid {
     grid-template-columns: 1fr;
+  }
+
+  .table-wrapper {
+    max-width: 100%;
   }
 }
 
