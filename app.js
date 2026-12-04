@@ -367,31 +367,50 @@ async function refreshRecipeMaterialOptions() {
 function calculateCurrentRecipeCosts(materials) {
   let total = 0;
 
-  const ingredientCosts = currentRecipeIngredients.map((ingredient) => {
-    const material = materials.find(
-      (item) => item.id === ingredient.materialId
-    );
+  const ingredientSnapshots = currentRecipeIngredients.map(
+    (ingredient) => {
 
-    if (!material) {
-      throw new Error(
-        `${ingredient.materialName} could not be found in Materials.`
+      const material = materials.find(
+        (item) => item.id === ingredient.materialId
       );
+
+      if (!material) {
+        throw new Error(
+          `${ingredient.materialName} could not be found in Materials.`
+        );
+      }
+
+      const ingredientCost = calculateIngredientCost({
+        purchasePrice: material.purchasePrice,
+        purchaseQuantity: material.purchaseQuantity,
+        purchaseUnit: material.purchaseUnit,
+        recipeQuantity: ingredient.quantity,
+        recipeUnit: ingredient.unit
+      });
+
+      total += ingredientCost;
+
+      return {
+        materialId: material.id,
+        materialName: material.name,
+        quantity: ingredient.quantity,
+        unit: ingredient.unit,
+
+        purchasePrice: material.purchasePrice,
+        purchaseQuantity: material.purchaseQuantity,
+        purchaseUnit: material.purchaseUnit,
+
+        unitCost: material.unitCost,
+        baseUnit: material.baseUnit,
+
+        ingredientCost
+      };
     }
+  );
 
-    const cost = calculateIngredientCost({
-      purchasePrice: material.purchasePrice,
-      purchaseQuantity: material.purchaseQuantity,
-      purchaseUnit: material.purchaseUnit,
-      recipeQuantity: ingredient.quantity,
-      recipeUnit: ingredient.unit
-    });
-
-    total += cost;
-
-    return cost;
-  });
-
-  const yieldQuantity = Number(recipeElements.yieldQuantity.value);
+  const yieldQuantity = Number(
+    recipeElements.yieldQuantity.value
+  );
 
   const unitCost =
     Number.isFinite(yieldQuantity) && yieldQuantity > 0
@@ -401,7 +420,10 @@ function calculateCurrentRecipeCosts(materials) {
   return {
     total,
     unitCost,
-    ingredientCosts
+    ingredientCosts: ingredientSnapshots.map(
+      (ingredient) => ingredient.ingredientCost
+    ),
+    ingredientSnapshots
   };
 }
 
