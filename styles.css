@@ -695,10 +695,13 @@ tbody tr:hover {
   }
 }
 /* RECIPES - INGREDIENT QUANTITY LAYOUT */
+/* =========================================
+   RECIPES - INGREDIENT QUANTITY LAYOUT
+   ========================================= */
 
 #recipes .ingredient-quantity-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 16px;
   grid-column: 1 / -1;
   min-width: 0;
