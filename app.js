@@ -301,9 +301,7 @@ const recipeElements = {
   form: document.getElementById("recipeForm"),
   id: document.getElementById("recipeId"),
   name: document.getElementById("recipeName"),
-  category: document.getElementById("recipeCategory"),
   yieldQuantity: document.getElementById("recipeYieldQuantity"),
-  yieldUnit: document.getElementById("recipeYieldUnit"),
   description: document.getElementById("recipeDescription"),
 
   ingredientMaterial: document.getElementById("ingredientMaterial"),
