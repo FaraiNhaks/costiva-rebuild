@@ -4,7 +4,7 @@
    Offline support and application caching
    ========================================= */
 
-const CACHE_NAME = "costiva-cache-v9";
+const CACHE_NAME = "costiva-cache-v10";
 
 const APP_FILES = [
   "./",
