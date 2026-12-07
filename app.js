@@ -819,6 +819,65 @@ async function refreshRecipes() {
   updateDashboard(materials, recipes);
 }
 
+/* =========================================
+   RECIPES - LOAD RECIPE FOR EDITING
+   ========================================= */
+
+async function loadRecipeForEditing(recipeId) {
+  try {
+    const recipes = await getAllRecords("recipes");
+
+    const recipe = recipes.find(
+      (item) => item.id === recipeId
+    );
+
+    if (!recipe) {
+      throw new Error(
+        "The selected recipe could not be found."
+      );
+    }
+
+    // Load the recipe details.
+    recipeElements.id.value = recipe.id;
+    recipeElements.name.value = recipe.name;
+    recipeElements.yieldQuantity.value = recipe.yieldQuantity;
+    recipeElements.description.value = recipe.description || "";
+
+    // Load the saved ingredients.
+    currentRecipeIngredients = recipe.ingredients.map(
+      (ingredient) => ({
+        materialId: ingredient.materialId,
+        materialName: ingredient.materialName,
+        quantity: ingredient.quantity,
+        unit: ingredient.unit
+      })
+    );
+
+    // Change the form into editing mode.
+    recipeElements.title.textContent = "Update Recipe";
+    recipeElements.saveButton.textContent = "Save Changes";
+    recipeElements.cancelButton.hidden = false;
+
+    // Display the recipe details screen.
+    recipeElements.ingredientScreen.hidden = true;
+    recipeElements.detailsScreen.hidden = false;
+
+    // Refresh the ingredient table and costs.
+    await renderRecipeIngredients();
+
+    showStatus(
+      `${recipe.name} loaded successfully.`
+    );
+
+  } catch (error) {
+    console.error("Costiva recipe loading error:", error);
+
+    showStatus(
+      error.message || "The recipe could not be loaded.",
+      "error"
+    );
+  }
+}
 
 /* =========================================
    RECIPES - RESET FORM
