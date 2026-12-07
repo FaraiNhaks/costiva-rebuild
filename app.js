@@ -949,8 +949,9 @@ async function refreshMaterials() {
   const materials = await getAllRecords("materials");
   const recipes = await getAllRecords("recipes");
 
-  renderMaterials(materials);
-  updateDashboard(materials, recipes);
+renderMaterials(materials);
+renderRecipes(recipes);
+updateDashboard(materials, recipes);
 }
 
 function renderMaterials(materials) {
