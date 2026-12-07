@@ -694,6 +694,7 @@ tbody tr:hover {
     font-size: 13px;
   }
 }
+
 /* RECIPES - INGREDIENT QUANTITY LAYOUT */
 
 #recipes .ingredient-quantity-row {
@@ -1260,4 +1261,252 @@ tbody tr:hover {
     gap: 11px;
   }
 }
+
+
+/* =========================================
+   COSTIVA - DASHBOARD IMPROVEMENTS
+   ========================================= */
+
+/* Dashboard summary layout */
+#dashboard .summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+/* Summary cards */
+#dashboard .summary-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+
+/* Clickable summary cards */
+#dashboard button.summary-card {
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#dashboard button.summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.08);
+}
+
+#dashboard button.summary-card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Summary icons */
+#dashboard .summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+/* Recent recipes section */
+#dashboard .dashboard-recent-recipes {
+  margin-bottom: 24px;
+}
+
+#dashboard .dashboard-recent-recipes .table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+#dashboard .dashboard-recent-recipes-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+
+/* =========================================
+   COSTIVA - RESPONSIVE DASHBOARD
+   ========================================= */
+
+/* Tablets and smaller screens */
+@media (max-width: 1000px) {
+  #dashboard .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile screens */
+@media (max-width: 650px) {
+  #dashboard .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  #dashboard .summary-card {
+    padding: 15px;
+  }
+
+  #dashboard .dashboard-recent-recipes .table-container {
+    overflow-x: auto;
+  }
+}
+
+/* Very small mobile screens */
+@media (max-width: 380px) {
+  #dashboard .summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* =========================================
+   COSTIVA - SIDEBAR AND BRAND STYLING
+   ========================================= */
+
+/* Brand area */
+.sidebar .brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px 30px;
+}
+
+.sidebar .brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--primary);
+  color: var(--accent);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.sidebar .brand-text h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.sidebar .brand-text span {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Navigation */
+.sidebar .main-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sidebar .nav-heading {
+  margin: 18px 12px 8px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.sidebar .nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.sidebar .nav-item:hover {
+  background: var(--primary-light);
+}
+
+.sidebar .nav-item.active {
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.sidebar .nav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  font-size: 18px;
+}
+
+/* Navigation keyboard focus */
+.sidebar .nav-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+
+/* =========================================
+   COSTIVA - DASHBOARD RECENT RECIPES TABLE
+   ========================================= */
+
+#dashboard .dashboard-recent-recipes-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+#dashboard .dashboard-recent-recipes-table th,
+#dashboard .dashboard-recent-recipes-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+#dashboard .dashboard-recent-recipes-table th {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#dashboard .dashboard-recent-recipes-table td {
+  color: var(--text);
+}
+
+#dashboard .dashboard-recent-recipes-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Small-screen table readability */
+@media (max-width: 650px) {
+  #dashboard .dashboard-recent-recipes-table {
+    min-width: 520px;
+  }
+}
+
 
