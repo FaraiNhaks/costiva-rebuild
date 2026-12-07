@@ -1359,14 +1359,37 @@ function resetMaterialForm() {
    MATERIALS - DELETE
    ========================================= */
 
+
 async function removeMaterial(id) {
-  const confirmed = window.confirm(
-    "Are you sure you want to delete this material?"
-  );
-
-  if (!confirmed) return;
-
   try {
+    // Retrieve all saved recipes.
+    const recipes = await getAllRecords("recipes");
+
+    // Find recipes that use this material.
+    const dependentRecipes = recipes.filter((recipe) =>
+      recipe.ingredients?.some(
+        (ingredient) => ingredient.materialId === id
+      )
+    );
+
+    // Prevent deletion if the material is being used.
+    if (dependentRecipes.length > 0) {
+      const recipeNames = dependentRecipes
+        .map((recipe) => recipe.name)
+        .join(", ");
+
+      throw new Error(
+        `This material cannot be deleted because it is used in: ${recipeNames}.`
+      );
+    }
+
+    // Confirm deletion if the material is not in use.
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this material?"
+    );
+
+    if (!confirmed) return;
+
     await deleteRecord("materials", id);
 
     if (materialElements.id.value === id) {
