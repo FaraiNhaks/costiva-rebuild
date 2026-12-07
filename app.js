@@ -732,6 +732,22 @@ async function setupRecipeIngredientEvents() {
     }
   );
 
+   // Connect the Delete buttons in the saved recipes table.
+recipeElements.recipesTable?.addEventListener(
+  "click",
+  async (event) => {
+    const button = event.target.closest(
+      'button[data-action="delete-recipe"]'
+    );
+
+    if (!button) return;
+
+    const recipeId = button.dataset.id;
+
+    await deleteRecipe(recipeId);
+  }
+);
+
    
   // Connect the Save Recipe form.
   recipeElements.form?.addEventListener(
