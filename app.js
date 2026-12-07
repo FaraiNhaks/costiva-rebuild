@@ -772,8 +772,20 @@ function renderRecipes(recipes) {
   recipes.forEach((recipe) => {
     const row = document.createElement("tr");
 
+    // Create a clickable recipe name.
+    const nameCell = document.createElement("td");
+    const selectButton = document.createElement("button");
+
+    selectButton.type = "button";
+    selectButton.textContent = recipe.name;
+    selectButton.dataset.action = "select-recipe";
+    selectButton.dataset.id = recipe.id;
+    selectButton.className = "material-select-button";
+
+    nameCell.appendChild(selectButton);
+    row.appendChild(nameCell);
+
     const values = [
-      recipe.name,
       recipe.yieldQuantity,
       formatCurrency(recipe.totalIngredientCost),
       formatCurrency(recipe.costPerUnit)
@@ -792,7 +804,6 @@ function renderRecipes(recipes) {
     table.appendChild(row);
   });
 }
-
 
 /* =========================================
    RECIPES - REFRESH SAVED RECIPES
