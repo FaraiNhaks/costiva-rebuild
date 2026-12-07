@@ -1510,3 +1510,32 @@ tbody tr:hover {
 }
 
 
+/* =========================================
+   COSTIVA - READ-ONLY DASHBOARD LISTS
+   ========================================= */
+
+/* Hide the Actions heading and Delete buttons
+   in the Materials read-only view. */
+#materials.read-only-list #materialsTableBody
+  > tr > td:last-child {
+  display: none;
+}
+
+#materials.read-only-list .table-container th:last-child {
+  display: none;
+}
+
+/* Hide the Actions heading and Delete buttons
+   in the Recipes read-only view. */
+#recipes.read-only-list #recipesTableBody
+  > tr > td:last-child {
+  display: none;
+}
+
+#recipes.read-only-list > .panel:last-child
+  .table-container th:last-child {
+  display: none;
+}
+
+
+
