@@ -4,7 +4,7 @@
    Offline support and application caching
    ========================================= */
 
-const CACHE_NAME = "costiva-cache-v10";
+const CACHE_NAME = "costiva-cache-v11";
 
 const APP_FILES = [
   "./",
@@ -120,40 +120,38 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Handle other same-origin GET requests.
-  event.respondWith(
-    caches.match(request)
-      .then((cachedResponse) => {
-        if (cachedResponse) {
-          return cachedResponse;
-        }
+event.respondWith(
+  fetch(request)
+    .then((response) => {
+      if (!response.ok) {
+        return response;
+      }
 
-        return fetch(request)
-          .then((response) => {
-            if (!response.ok) {
-              return response;
-            }
+      const responseCopy = response.clone();
 
-            const responseCopy = response.clone();
+      caches.open(CACHE_NAME)
+        .then((cache) => cache.put(request, responseCopy))
+        .catch((error) => {
+          console.warn("Costiva asset cache update failed:", error);
+        });
 
-            caches.open(CACHE_NAME)
-              .then((cache) => cache.put(request, responseCopy))
-              .catch((error) => {
-                console.warn("Asset cache update failed:", error);
-              });
+      return response;
+    })
+    .catch(async () => {
+      const cachedResponse = await caches.match(request);
 
-            return response;
-          });
-      })
-      .catch(() => {
-        return new Response(
-          "This Costiva resource is unavailable offline.",
-          {
-            status: 503,
-            headers: {
-              "Content-Type": "text/plain; charset=utf-8"
-            }
+      if (cachedResponse) {
+        return cachedResponse;
+      }
+
+      return new Response(
+        "This Costiva resource is unavailable offline.",
+        {
+          status: 503,
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8"
           }
-        );
-      })
-  );
-});
+        }
+      );
+    })
+);
