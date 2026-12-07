@@ -304,16 +304,28 @@ const recipeElements = {
   yieldQuantity: document.getElementById("recipeYieldQuantity"),
   description: document.getElementById("recipeDescription"),
 
+  // Recipe screens
+  detailsScreen: document.getElementById("recipeDetailsScreen"),
+  ingredientScreen: document.getElementById("recipeIngredientScreen"),
+
+  // Ingredient entry fields
   ingredientMaterial: document.getElementById("ingredientMaterial"),
   ingredientQuantity: document.getElementById("ingredientQuantity"),
   ingredientUnit: document.getElementById("ingredientUnit"),
+
+  // Ingredient buttons
   addIngredientButton: document.getElementById("addIngredientButton"),
+  confirmAddIngredientButton: document.getElementById("confirmAddIngredientButton"),
+  cancelIngredientEntryButton: document.getElementById("cancelIngredientEntryButton"),
+
   ingredientsTable: document.getElementById("recipeIngredientsTableBody"),
 
+  // Cost summary
   ingredientTotal: document.getElementById("recipeIngredientTotal"),
   batchTotal: document.getElementById("recipeBatchTotal"),
   unitCost: document.getElementById("recipeUnitCost"),
 
+  // Saved recipes
   recipesTable: document.getElementById("recipesTableBody"),
   title: document.getElementById("recipeFormTitle"),
   saveButton: document.getElementById("saveRecipeButton"),
@@ -326,7 +338,6 @@ const recipeElements = {
 */
 
 let currentRecipeIngredients = [];
-
 
 /* =========================================
    RECIPES - LOAD MATERIALS
@@ -532,7 +543,6 @@ async function renderRecipeIngredients() {
 /* =========================================
    RECIPES - ADD INGREDIENT
    ========================================= */
-
 async function addRecipeIngredient() {
   try {
     const materialId = recipeElements.ingredientMaterial.value;
@@ -577,11 +587,17 @@ async function addRecipeIngredient() {
       unit
     });
 
+    // Clear the ingredient entry fields.
     recipeElements.ingredientQuantity.value = "";
     recipeElements.ingredientMaterial.value = "";
     recipeElements.ingredientUnit.value = "";
 
+    // Refresh the ingredients table.
     await renderRecipeIngredients();
+
+    // Return to the recipe details screen.
+    recipeElements.ingredientScreen.hidden = true;
+    recipeElements.detailsScreen.hidden = false;
 
     showStatus(`${material.name} added to the recipe.`);
 
@@ -623,10 +639,56 @@ async function removeRecipeIngredient(index) {
 
 async function setupRecipeIngredientEvents() {
 
-  // Connect the Add Ingredient button.
+  // Open the separate ingredient entry screen.
   recipeElements.addIngredientButton?.addEventListener(
     "click",
+    async () => {
+      try {
+        // Check that the recipe details are valid first.
+        if (!recipeElements.form.reportValidity()) {
+          return;
+        }
+
+        // Refresh the saved materials dropdown.
+        await refreshRecipeMaterialOptions();
+
+        // Clear previous entry values.
+        recipeElements.ingredientMaterial.value = "";
+        recipeElements.ingredientQuantity.value = "";
+        recipeElements.ingredientUnit.value = "";
+
+        // Display the ingredient entry screen.
+        recipeElements.detailsScreen.hidden = true;
+        recipeElements.ingredientScreen.hidden = false;
+
+      } catch (error) {
+        console.error("Costiva ingredient screen error:", error);
+
+        showStatus(
+          error.message || "The ingredient screen could not be opened.",
+          "error"
+        );
+      }
+    }
+  );
+
+  // Confirm and add the selected ingredient.
+  recipeElements.confirmAddIngredientButton?.addEventListener(
+    "click",
     addRecipeIngredient
+  );
+
+  // Cancel ingredient entry and return to recipe details.
+  recipeElements.cancelIngredientEntryButton?.addEventListener(
+    "click",
+    () => {
+      recipeElements.ingredientMaterial.value = "";
+      recipeElements.ingredientQuantity.value = "";
+      recipeElements.ingredientUnit.value = "";
+
+      recipeElements.ingredientScreen.hidden = true;
+      recipeElements.detailsScreen.hidden = false;
+    }
   );
 
   // Connect the Remove buttons in the ingredients table.
@@ -666,7 +728,6 @@ async function setupRecipeIngredientEvents() {
     );
   }
 }
-
 
 /* =========================================
    MATERIALS - DISPLAY
