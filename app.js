@@ -764,6 +764,7 @@ async function setupRecipeIngredientEvents() {
    RECIPES - SAVE AND DISPLAY
    ========================================= */
 
+
 function renderRecipes(recipes) {
   const table = recipeElements.recipesTable;
 
@@ -813,10 +814,19 @@ function renderRecipes(recipes) {
       row.appendChild(cell);
     });
 
+    // Create the Delete button.
     const actionCell = document.createElement("td");
-    actionCell.textContent = "Coming soon";
+    const deleteButton = document.createElement("button");
 
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+    deleteButton.dataset.action = "delete-recipe";
+    deleteButton.dataset.id = recipe.id;
+    deleteButton.className = "delete-material-button";
+
+    actionCell.appendChild(deleteButton);
     row.appendChild(actionCell);
+
     table.appendChild(row);
   });
 }
