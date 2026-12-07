@@ -716,6 +716,20 @@ async function setupRecipeIngredientEvents() {
     }
   );
 
+   
+  // Connect the Save Recipe form.
+  recipeElements.form?.addEventListener(
+    "submit",
+    handleRecipeSubmit
+  );
+
+  // Connect the Cancel Recipe button.
+  recipeElements.cancelButton?.addEventListener(
+    "click",
+    resetRecipeForm
+  );
+
+
   // Load saved materials into the ingredient dropdown.
   try {
     await refreshRecipeMaterialOptions();
