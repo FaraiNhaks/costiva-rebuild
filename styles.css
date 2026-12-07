@@ -741,3 +741,25 @@ tbody tr:hover {
   outline: 3px solid #e8a0a0;
   outline-offset: 2px;
 }
+
+/* RECIPE INGREDIENT - RED CANCEL BUTTON */
+
+#cancelIngredientEntryButton {
+  background-color: #c84b4b;
+  color: #ffffff;
+  border: 1px solid #c84b4b;
+  border-radius: 8px;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#cancelIngredientEntryButton:hover {
+  background-color: #a83b3b;
+  border-color: #a83b3b;
+}
+
+#cancelIngredientEntryButton:focus-visible {
+  outline: 3px solid #e8a0a0;
+  outline-offset: 2px;
+}
