@@ -845,6 +845,56 @@ async function refreshRecipes() {
   updateDashboard(materials, recipes);
 }
 
+
+/* =========================================
+   RECIPES - DELETE RECIPE
+   ========================================= */
+
+async function deleteRecipe(recipeId) {
+  try {
+    const recipes = await getAllRecords("recipes");
+
+    const recipe = recipes.find(
+      (item) => item.id === recipeId
+    );
+
+    if (!recipe) {
+      throw new Error("The selected recipe could not be found.");
+    }
+
+    // Ask for confirmation before deleting.
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${recipe.name}"?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    // Delete only the selected recipe.
+    await deleteRecord("recipes", recipeId);
+
+    // Reset the form if this recipe is currently being edited.
+    if (recipeElements.id.value === recipeId) {
+      await resetRecipeForm();
+    }
+
+    // Refresh the saved recipes and dashboard.
+    await refreshRecipes();
+
+    showStatus(`${recipe.name} deleted successfully.`);
+
+  } catch (error) {
+    console.error("Costiva recipe deletion error:", error);
+
+    showStatus(
+      error.message || "The recipe could not be deleted.",
+      "error"
+    );
+  }
+}
+
+
 /* =========================================
    RECIPES - LOAD RECIPE FOR EDITING
    ========================================= */
