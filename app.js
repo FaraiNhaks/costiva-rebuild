@@ -1295,8 +1295,9 @@ async function initialiseDatabase() {
       getAllRecords("recipes")
     ]);
 
-    renderMaterials(materials);
-    updateDashboard(materials, recipes);
+   renderMaterials(materials);
+   renderRecipes(recipes);
+   updateDashboard(materials, recipes);
 
     showStatus(
       "Costiva is connected to its local database. " +
