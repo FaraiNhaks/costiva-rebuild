@@ -135,7 +135,8 @@ function calculateUnitCost(quantity, unit, price) {
    VIEW NAVIGATION
    ========================================= */
 
-function navigateTo(viewName) {
+
+function navigateTo(viewName, viewMode = "manage") {
   if (!Object.hasOwn(VIEWS, viewName)) {
     showStatus("The requested page could not be found.", "error");
     return;
@@ -151,6 +152,7 @@ function navigateTo(viewName) {
     return;
   }
 
+  // Hide all application sections.
   Object.keys(VIEWS).forEach((view) => {
     const section = document.getElementById(view);
 
@@ -159,12 +161,65 @@ function navigateTo(viewName) {
     }
   });
 
+  // Show the requested section.
   targetSection.hidden = false;
 
-  if (elements.pageTitle) {
-    elements.pageTitle.textContent = VIEWS[viewName];
+  // Materials: show only the saved materials table in list mode.
+  if (viewName === "materials") {
+    const materialFormPanel = document.getElementById("materialForm")
+      ?.closest(".panel");
+
+    const materialsTablePanel = document.getElementById("materialsTableBody")
+      ?.closest(".panel");
+
+    if (materialFormPanel) {
+      materialFormPanel.hidden = viewMode === "list";
+    }
+
+    if (materialsTablePanel) {
+      materialsTablePanel.hidden = false;
+    }
   }
 
+  // Recipes: show only the saved recipes table in list mode.
+  if (viewName === "recipes") {
+    const recipeDetailsScreen = document.getElementById(
+      "recipeDetailsScreen"
+    );
+
+    const recipeIngredientScreen = document.getElementById(
+      "recipeIngredientScreen"
+    );
+
+    const savedRecipesPanel = document.getElementById("recipesTableBody")
+      ?.closest(".panel");
+
+    if (recipeDetailsScreen) {
+      recipeDetailsScreen.hidden = viewMode === "list";
+    }
+
+    if (recipeIngredientScreen) {
+      recipeIngredientScreen.hidden = true;
+    }
+
+    if (savedRecipesPanel) {
+      savedRecipesPanel.hidden = false;
+    }
+  }
+
+  // Update the page title.
+  if (elements.pageTitle) {
+    const pageName = VIEWS[viewName];
+
+    elements.pageTitle.textContent =
+      viewMode === "list" && viewName === "materials"
+        ? "Saved Materials"
+        : viewMode === "list" && viewName === "recipes"
+          ? "Saved Recipes"
+          : pageName;
+  }
+
+  // Update active navigation.
   document.querySelectorAll("[data-view]").forEach((button) => {
     const active = button.dataset.view === viewName;
 
@@ -179,6 +234,7 @@ function navigateTo(viewName) {
     behavior: "smooth"
   });
 }
+
 
 /* =========================================
    MOBILE NAVIGATION
@@ -208,10 +264,14 @@ function toggleMobileMenu() {
   }
 }
 
+
 function setupNavigation() {
   document.querySelectorAll("[data-view]").forEach((button) => {
     button.addEventListener("click", () => {
-      navigateTo(button.dataset.view);
+      const viewName = button.dataset.view;
+      const viewMode = button.dataset.viewMode || "manage";
+
+      navigateTo(viewName, viewMode);
     });
   });
 
@@ -240,6 +300,7 @@ function setupNavigation() {
 
   navigateTo("dashboard");
 }
+
 
 /* =========================================
    DASHBOARD
