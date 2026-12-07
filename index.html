@@ -113,47 +113,314 @@
       <main class="main-content" id="mainContent">
 
         <!-- Dashboard view -->
-        <section class="view-section active" id="dashboard">
+       
+<!-- =========================================
+     COSTIVA - DASHBOARD
+     ========================================= -->
 
-          <div class="welcome-section">
-            <div>
-              <h2>Welcome to Costiva</h2>
-              <p>Manage your recipes, production costs and profitability.</p>
-            </div>
-          </div>
+<section class="view-section active" id="dashboard">
 
-          <!-- Summary cards -->
-          <div class="summary-grid">
+  <!-- WELCOME PANEL -->
+  <div class="dashboard-welcome">
+    <div class="dashboard-welcome-content">
+      <span class="dashboard-eyebrow">YOUR BUSINESS OVERVIEW</span>
+      <h2>Welcome to Costiva</h2>
+      <p>
+        Take control of your recipes, production costs
+        and business performance.
+      </p>
+    </div>
 
-            <article class="summary-card">
-              <div class="summary-icon">▤</div>
-              <p>Total Materials</p>
-              <h3 id="dashboardMaterials">0</h3>
-              <span>Registered materials</span>
-            </article>
+    <div class="dashboard-welcome-icon" aria-hidden="true">
+      <span>✦</span>
+    </div>
+  </div>
 
-            <article class="summary-card">
-              <div class="summary-icon">▧</div>
-              <p>Total Recipes</p>
-              <h3 id="dashboardRecipes">0</h3>
-              <span>Saved recipes</span>
-            </article>
 
-            <article class="summary-card">
-              <div class="summary-icon">⌗</div>
-              <p>Production Costs</p>
-              <h3 id="dashboardCosts">$0.00</h3>
-              <span>Recorded costing</span>
-            </article>
+  <!-- BUSINESS SUMMARY CARDS -->
+  <div class="dashboard-summary-grid">
 
-            <article class="summary-card">
-              <div class="summary-icon">↗</div>
-              <p>Projected Profit</p>
-              <h3 id="dashboardProfit">$0.00</h3>
-              <span>From saved costing records</span>
-            </article>
+    <article class="dashboard-summary-card materials-card">
+      <div class="dashboard-card-top">
+        <div class="dashboard-card-icon" aria-hidden="true">
+          ▤
+        </div>
+        <span class="dashboard-card-label">MATERIALS</span>
+      </div>
 
-          </div>
+      <p>Total Materials</p>
+      <h3 id="dashboardMaterials">0</h3>
+      <span class="dashboard-card-description">
+        Registered materials
+      </span>
+    </article>
+
+
+    <article class="dashboard-summary-card recipes-card">
+      <div class="dashboard-card-top">
+        <div class="dashboard-card-icon" aria-hidden="true">
+          ▧
+        </div>
+        <span class="dashboard-card-label">RECIPES</span>
+      </div>
+
+      <p>Total Recipes</p>
+      <h3 id="dashboardRecipes">0</h3>
+      <span class="dashboard-card-description">
+        Saved recipes
+      </span>
+    </article>
+
+
+    <article class="dashboard-summary-card costs-card">
+      <div class="dashboard-card-top">
+        <div class="dashboard-card-icon" aria-hidden="true">
+          $
+        </div>
+        <span class="dashboard-card-label">COST CONTROL</span>
+      </div>
+
+      <p>Production Costs</p>
+      <h3 id="dashboardCosts">$0.00</h3>
+      <span class="dashboard-card-description">
+        Total saved recipe batch costs
+      </span>
+    </article>
+
+
+    <article class="dashboard-summary-card profit-card">
+      <div class="dashboard-card-top">
+        <div class="dashboard-card-icon" aria-hidden="true">
+          ↗
+        </div>
+        <span class="dashboard-card-label">PROFITABILITY</span>
+      </div>
+
+      <p>Projected Profit</p>
+      <h3 id="dashboardProfit">—</h3>
+      <span class="dashboard-card-description">
+        Available after selling prices are implemented
+      </span>
+    </article>
+
+  </div>
+
+
+  <!-- RECENT RECIPES AND ORDER PROGRESS -->
+  <div class="dashboard-lower-grid">
+
+    <!-- RECENT RECIPES -->
+    <section class="content-card dashboard-section-card">
+
+      <div class="dashboard-section-heading">
+        <div>
+          <span class="dashboard-section-eyebrow">
+            RECIPE ACTIVITY
+          </span>
+          <h3>Recent Recipes</h3>
+          <p>Your most recently created or updated recipes.</p>
+        </div>
+
+        <span class="dashboard-section-icon" aria-hidden="true">
+          ▧
+        </span>
+      </div>
+
+      <div
+        id="dashboardRecentRecipes"
+        class="dashboard-recent-recipes"
+        aria-live="polite"
+      >
+        <p class="dashboard-empty-message">
+          Your recent recipes will appear here.
+        </p>
+      </div>
+
+    </section>
+
+
+    <!-- ORDER PROGRESS -->
+    <section class="content-card dashboard-section-card">
+
+      <div class="dashboard-section-heading">
+        <div>
+          <span class="dashboard-section-eyebrow">
+            BUSINESS ACTIVITY
+          </span>
+          <h3>Order Progress</h3>
+          <p>Keep track of your business orders.</p>
+        </div>
+
+        <span class="dashboard-section-icon" aria-hidden="true">
+          ✓
+        </span>
+      </div>
+
+      <div class="dashboard-order-placeholder">
+
+        <div class="dashboard-placeholder-icon" aria-hidden="true">
+          <span>▤</span>
+        </div>
+
+        <h4>Order Management</h4>
+
+        <p>
+          Order tracking and progress information will
+          appear here once the Orders module is available.
+        </p>
+
+        <span class="dashboard-coming-soon">
+          Coming in a future update
+        </span>
+
+      </div>
+
+    </section>
+
+  </div>
+
+
+  <!-- QUICK ACTIONS -->
+  <section class="content-card dashboard-quick-actions">
+
+    <div class="dashboard-section-heading">
+      <div>
+        <span class="dashboard-section-eyebrow">
+          WORKSPACE SHORTCUTS
+        </span>
+        <h3>Quick Actions</h3>
+        <p>Access the tools you use most often.</p>
+      </div>
+    </div>
+
+    <div class="dashboard-action-grid">
+
+      <button
+        type="button"
+        class="action-card"
+        data-view="materials"
+      >
+        <span class="action-card-icon" aria-hidden="true">＋</span>
+        <span class="action-card-title">Materials</span>
+        <span class="action-card-description">
+          Add and manage materials
+        </span>
+      </button>
+
+
+      <button
+        type="button"
+        class="action-card"
+        data-view="recipes"
+      >
+        <span class="action-card-icon" aria-hidden="true">▧</span>
+        <span class="action-card-title">Create Recipe</span>
+        <span class="action-card-description">
+          Create and manage recipes
+        </span>
+      </button>
+
+
+      <button
+        type="button"
+        class="action-card"
+        data-view="calculator"
+      >
+        <span class="action-card-icon" aria-hidden="true">⌗</span>
+        <span class="action-card-title">Cost Calculator</span>
+        <span class="action-card-description">
+          Calculate recipe costs
+        </span>
+      </button>
+
+
+      <button
+        type="button"
+        class="action-card"
+        data-view="overheads"
+      >
+        <span class="action-card-icon" aria-hidden="true">%</span>
+        <span class="action-card-title">Overheads</span>
+        <span class="action-card-description">
+          Manage business expenses
+        </span>
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- GETTING STARTED -->
+  <section class="content-card getting-started">
+
+    <div class="dashboard-section-heading">
+      <div>
+        <span class="dashboard-section-eyebrow">
+          YOUR SETUP CHECKLIST
+        </span>
+        <h3>Getting Started</h3>
+        <p>Set up the essential parts of your Costiva workspace.</p>
+      </div>
+    </div>
+
+    <div class="getting-started-list">
+
+      <div class="getting-started-item">
+        <span class="getting-started-icon" aria-hidden="true">1</span>
+        <div>
+          <h4>Add your materials</h4>
+          <p>
+            Record the ingredients and packaging materials
+            used in your business.
+          </p>
+        </div>
+      </div>
+
+
+      <div class="getting-started-item">
+        <span class="getting-started-icon" aria-hidden="true">2</span>
+        <div>
+          <h4>Create your recipes</h4>
+          <p>
+            Add ingredients and quantities to calculate
+            your recipe production costs.
+          </p>
+        </div>
+      </div>
+
+
+      <div class="getting-started-item">
+        <span class="getting-started-icon" aria-hidden="true">3</span>
+        <div>
+          <h4>Set up your overheads</h4>
+          <p>
+            Record your business expenses to support
+            more complete product costing.
+          </p>
+        </div>
+      </div>
+
+
+      <div class="getting-started-item">
+        <span class="getting-started-icon" aria-hidden="true">4</span>
+        <div>
+          <h4>Review your profitability</h4>
+          <p>
+            Use your costs and selling prices to understand
+            your business performance.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+</section>
+
+<!-- END COSTIVA DASHBOARD -->
+
 
           <!-- Quick actions -->
           <section class="content-card">
