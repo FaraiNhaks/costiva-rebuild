@@ -250,22 +250,25 @@ function setupNavigation() {
   updated recipes on the dashboard.
 */
 
+
 function renderDashboardRecentRecipes(recipes) {
-  const container = document.getElementById(
+  const table = document.getElementById(
     "dashboardRecentRecipes"
   );
 
-  if (!container) return;
+  if (!table) return;
 
-  container.replaceChildren();
+  table.replaceChildren();
 
   if (!recipes || recipes.length === 0) {
-    const message = document.createElement("p");
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
 
-    message.className = "dashboard-empty-message";
-    message.textContent = "Your recent recipes will appear here.";
+    cell.colSpan = 4;
+    cell.textContent = "Your recent recipes will appear here.";
 
-    container.appendChild(message);
+    row.appendChild(cell);
+    table.appendChild(row);
     return;
   }
 
@@ -285,28 +288,24 @@ function renderDashboardRecentRecipes(recipes) {
     .slice(0, 5);
 
   recentRecipes.forEach((recipe) => {
-    const row = document.createElement("div");
-    row.className = "dashboard-recent-recipe-item";
+    const row = document.createElement("tr");
 
-    const name = document.createElement("span");
-    name.className = "dashboard-recent-recipe-name";
-    name.textContent = recipe.name || "Unnamed recipe";
+    const values = [
+      recipe.name || "Unnamed recipe",
+      recipe.yieldQuantity ?? "—",
+      formatCurrency(
+        Number(recipe.totalIngredientCost ?? recipe.batchCost) || 0
+      ),
+      formatCurrency(Number(recipe.costPerUnit) || 0)
+    ];
 
-    const cost = document.createElement("span");
-    cost.className = "dashboard-recent-recipe-cost";
+    values.forEach((value) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
 
-    const batchCost = Number(
-      recipe.batchCost ?? recipe.totalIngredientCost
-    );
-
-    cost.textContent = Number.isFinite(batchCost)
-      ? formatCurrency(batchCost)
-      : "—";
-
-    row.appendChild(name);
-    row.appendChild(cost);
-
-    container.appendChild(row);
+    table.appendChild(row);
   });
 }
 
