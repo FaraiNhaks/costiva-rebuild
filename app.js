@@ -245,6 +245,77 @@ function setupNavigation() {
    DASHBOARD
    ========================================= */
 
+/*
+  Display the five most recently created or
+  updated recipes on the dashboard.
+*/
+
+function renderDashboardRecentRecipes(recipes) {
+  const container = document.getElementById(
+    "dashboardRecentRecipes"
+  );
+
+  if (!container) return;
+
+  container.replaceChildren();
+
+  if (!recipes || recipes.length === 0) {
+    const message = document.createElement("p");
+
+    message.className = "dashboard-empty-message";
+    message.textContent = "Your recent recipes will appear here.";
+
+    container.appendChild(message);
+    return;
+  }
+
+  // Sort a copy so the original recipe list is not changed.
+  const recentRecipes = [...recipes]
+    .sort((a, b) => {
+      const dateA = Date.parse(
+        a.updatedAt || a.createdAt || ""
+      ) || 0;
+
+      const dateB = Date.parse(
+        b.updatedAt || b.createdAt || ""
+      ) || 0;
+
+      return dateB - dateA;
+    })
+    .slice(0, 5);
+
+  recentRecipes.forEach((recipe) => {
+    const row = document.createElement("div");
+    row.className = "dashboard-recent-recipe-item";
+
+    const name = document.createElement("span");
+    name.className = "dashboard-recent-recipe-name";
+    name.textContent = recipe.name || "Unnamed recipe";
+
+    const cost = document.createElement("span");
+    cost.className = "dashboard-recent-recipe-cost";
+
+    const batchCost = Number(
+      recipe.batchCost ?? recipe.totalIngredientCost
+    );
+
+    cost.textContent = Number.isFinite(batchCost)
+      ? formatCurrency(batchCost)
+      : "—";
+
+    row.appendChild(name);
+    row.appendChild(cost);
+
+    container.appendChild(row);
+  });
+}
+
+
+/*
+  Update the dashboard summary using saved
+  materials and recipe records.
+*/
+
 function updateDashboard(materials, recipes) {
   const materialCount =
     document.getElementById("dashboardMaterials");
@@ -258,22 +329,46 @@ function updateDashboard(materials, recipes) {
   const profitDisplay =
     document.getElementById("dashboardProfit");
 
+  // Total number of saved materials.
   if (materialCount) {
     materialCount.textContent = materials.length;
   }
 
+  // Total number of saved recipes.
   if (recipeCount) {
     recipeCount.textContent = recipes.length;
   }
 
+  // Calculate total production costs.
+  // Each saved recipe's batch cost is counted once.
+  const totalProductionCost = recipes.reduce(
+    (total, recipe) => {
+      const batchCost = Number(
+        recipe.batchCost ?? recipe.totalIngredientCost
+      );
+
+      return Number.isFinite(batchCost) && batchCost >= 0
+        ? total + batchCost
+        : total;
+    },
+    0
+  );
+
   if (costDisplay) {
-    costDisplay.textContent = "—";
+    costDisplay.textContent =
+      formatCurrency(totalProductionCost);
   }
 
+  // Profit calculation will be implemented
+  // after selling prices and profit margins.
   if (profitDisplay) {
     profitDisplay.textContent = "—";
   }
+
+  // Display the five most recent recipes.
+  renderDashboardRecentRecipes(recipes);
 }
+
 
 /* =========================================
    MATERIALS - ELEMENTS
