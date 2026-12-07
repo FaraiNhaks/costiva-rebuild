@@ -23,13 +23,15 @@
     <!-- Sidebar navigation -->
     <aside class="sidebar" id="sidebar">
 
-      <div class="brand">
-        <div class="brand-icon">C</div>
-        <div class="brand-text">
-          <h1>COSTIVA</h1>
-          <span>Recipe Costing</span>
-        </div>
-      </div>
+     <div class="brand">
+  <div class="brand-icon" aria-hidden="true">
+    <span>♨</span>
+  </div>
+  <div class="brand-text">
+    <h1>COSTIVA</h1>
+    <span>Recipe Costing</span>
+  </div>
+</div>
 
       <nav class="main-navigation" aria-label="Main navigation">
 
@@ -104,144 +106,186 @@
           </div>
         </div>
 
-        <div class="topbar-right">
-          <span class="currency-label">USD ($)</span>
-        </div>
+       <div class="topbar-right"></div>
 
       </header>
 
       <main class="main-content" id="mainContent">
 
         <!-- Dashboard view -->
-        <section class="view-section active" id="dashboard">
+     
 
-          <div class="welcome-section">
-            <div>
-              <h2>Welcome to Costiva</h2>
-              <p>Manage your recipes, production costs and profitability.</p>
-            </div>
-          </div>
+<!-- Dashboard view -->
+<section class="view-section active" id="dashboard">
 
-          <!-- Summary cards -->
-          <div class="summary-grid">
+  <!-- Welcome -->
+  <div class="welcome-section">
+    <div>
+      <h2>Welcome to Costiva</h2>
+      <p>Manage your recipes, production costs and profitability.</p>
+    </div>
+  </div>
 
-            <article class="summary-card">
-              <div class="summary-icon">▤</div>
-              <p>Total Materials</p>
-              <h3 id="dashboardMaterials">0</h3>
-              <span>Registered materials</span>
-            </article>
+  <!-- Summary cards -->
+  <div class="summary-grid">
 
-            <article class="summary-card">
-              <div class="summary-icon">▧</div>
-              <p>Total Recipes</p>
-              <h3 id="dashboardRecipes">0</h3>
-              <span>Saved recipes</span>
-            </article>
+    <!-- Clickable Materials card -->
+    <button type="button"
+            class="summary-card summary-card-link"
+            data-view="materials"
+            aria-label="View saved materials">
+      <div class="summary-icon" aria-hidden="true">▤</div>
+      <p>Total Materials</p>
+      <h3 id="dashboardMaterials">0</h3>
+      <span>View registered materials →</span>
+    </button>
 
-            <article class="summary-card">
-              <div class="summary-icon">⌗</div>
-              <p>Production Costs</p>
-              <h3 id="dashboardCosts">$0.00</h3>
-              <span>Recorded costing</span>
-            </article>
+    <!-- Clickable Recipes card -->
+    <button type="button"
+            class="summary-card summary-card-link"
+            data-view="recipes"
+            aria-label="View saved recipes">
+      <div class="summary-icon" aria-hidden="true">▧</div>
+      <p>Total Recipes</p>
+      <h3 id="dashboardRecipes">0</h3>
+      <span>View saved recipes →</span>
+    </button>
 
-            <article class="summary-card">
-              <div class="summary-icon">↗</div>
-              <p>Projected Profit</p>
-              <h3 id="dashboardProfit">$0.00</h3>
-              <span>From saved costing records</span>
-            </article>
+    <article class="summary-card">
+      <div class="summary-icon" aria-hidden="true">⌗</div>
+      <p>Production Costs</p>
+      <h3 id="dashboardCosts">$0.00</h3>
+      <span>Recorded costing</span>
+    </article>
 
-          </div>
+    <article class="summary-card">
+      <div class="summary-icon" aria-hidden="true">↗</div>
+      <p>Projected Profit</p>
+      <h3 id="dashboardProfit">$0.00</h3>
+      <span>From saved costing records</span>
+    </article>
 
-          <!-- Quick actions -->
-          <section class="content-card">
+  </div>
 
-            <div class="section-heading">
-              <div>
-                <h3>Quick Actions</h3>
-                <p>Start managing your food business.</p>
-              </div>
-            </div>
+  <!-- Recent Recipes -->
+  <section class="content-card dashboard-recent-recipes">
 
-            <div class="quick-actions">
+    <div class="section-heading">
+      <div>
+        <h3>Recent Recipes</h3>
+        <p>Your five most recently created or updated recipes.</p>
+      </div>
+    </div>
 
-              <button class="action-card" data-view="materials">
-                <span class="action-icon">＋</span>
-                <strong>Manage Materials</strong>
-                <span>Add ingredients and purchase costs</span>
-              </button>
+    <div class="table-container">
+      <table class="dashboard-recent-recipes-table">
+        <thead>
+          <tr>
+            <th>Recipe Name</th>
+            <th>Batch Yield</th>
+            <th>Ingredient Cost</th>
+            <th>Cost Per Unit</th>
+          </tr>
+        </thead>
+        <tbody id="dashboardRecentRecipes">
+          <tr>
+            <td colspan="4">Your recent recipes will appear here.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
-              <button class="action-card" data-view="recipes">
-                <span class="action-icon">＋</span>
-                <strong>Create Recipe</strong>
-                <span>Build a recipe using your materials</span>
-              </button>
+  </section>
 
-              <button class="action-card" data-view="calculator">
-                <span class="action-icon">⌗</span>
-                <strong>Calculate Costs</strong>
-                <span>Calculate production and unit costs</span>
-              </button>
+  <!-- Quick Actions -->
+  <section class="content-card">
 
-              <button class="action-card" data-view="overheads">
-                <span class="action-icon">＋</span>
-                <strong>Manage Overheads</strong>
-                <span>Enter your business operating costs</span>
-              </button>
+    <div class="section-heading">
+      <div>
+        <h3>Quick Actions</h3>
+        <p>Start managing your food business.</p>
+      </div>
+    </div>
 
-            </div>
+    <div class="quick-actions">
 
-          </section>
+      <button type="button" class="action-card" data-view="materials">
+        <span class="action-icon">＋</span>
+        <strong>Manage Materials</strong>
+        <span>Add ingredients and purchase costs</span>
+      </button>
 
-          <!-- Getting started -->
-          <section class="content-card getting-started">
+      <button type="button" class="action-card" data-view="recipes">
+        <span class="action-icon">＋</span>
+        <strong>Create Recipe</strong>
+        <span>Build a recipe using your materials</span>
+      </button>
 
-            <div class="section-heading">
-              <div>
-                <h3>Getting Started</h3>
-                <p>Your Costiva setup checklist.</p>
-              </div>
-            </div>
+      <button type="button" class="action-card" data-view="calculator">
+        <span class="action-icon">⌗</span>
+        <strong>Calculate Costs</strong>
+        <span>Calculate production and unit costs</span>
+      </button>
 
-            <div class="setup-list">
-              <div class="setup-item">
-                <span class="setup-number">1</span>
-                <div>
-                  <strong>Add your materials</strong>
-                  <p>Capture ingredients and purchase prices.</p>
-                </div>
-              </div>
+      <button type="button" class="action-card" data-view="overheads">
+        <span class="action-icon">＋</span>
+        <strong>Manage Overheads</strong>
+        <span>Enter your business operating costs</span>
+      </button>
 
-              <div class="setup-item">
-                <span class="setup-number">2</span>
-                <div>
-                  <strong>Create your recipes</strong>
-                  <p>Select ingredients and enter quantities.</p>
-                </div>
-              </div>
+    </div>
 
-              <div class="setup-item">
-                <span class="setup-number">3</span>
-                <div>
-                  <strong>Enter your overheads</strong>
-                  <p>Allocate fixed or percentage costs.</p>
-                </div>
-              </div>
+  </section>
 
-              <div class="setup-item">
-                <span class="setup-number">4</span>
-                <div>
-                  <strong>Calculate profitability</strong>
-                  <p>Determine selling prices and profit margins.</p>
-                </div>
-              </div>
-            </div>
+  <!-- Getting Started -->
+  <section class="content-card getting-started">
 
-          </section>
+    <div class="section-heading">
+      <div>
+        <h3>Getting Started</h3>
+        <p>Your Costiva setup checklist.</p>
+      </div>
+    </div>
 
-        </section>
+    <div class="setup-list">
+
+      <div class="setup-item">
+        <span class="setup-number">1</span>
+        <div>
+          <strong>Add your materials</strong>
+          <p>Capture ingredients and purchase prices.</p>
+        </div>
+      </div>
+
+      <div class="setup-item">
+        <span class="setup-number">2</span>
+        <div>
+          <strong>Create your recipes</strong>
+          <p>Select ingredients and enter quantities.</p>
+        </div>
+      </div>
+
+      <div class="setup-item">
+        <span class="setup-number">3</span>
+        <div>
+          <strong>Enter your overheads</strong>
+          <p>Allocate fixed or percentage costs.</p>
+        </div>
+      </div>
+
+      <div class="setup-item">
+        <span class="setup-number">4</span>
+        <div>
+          <strong>Calculate profitability</strong>
+          <p>Determine selling prices and profit margins.</p>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+</section>
 
         <!-- Other application views -->
       
@@ -633,10 +677,10 @@
 
       </main>
 
-      <footer class="app-footer">
-        <p>Costiva Recipe Costing &amp; Business Profitability</p>
-        <p>Version 1.0.0</p>
-      </footer>
+     <footer class="app-footer">
+  <p>Costiva Recipe Costing</p>
+  <p>Version 1.0.0</p>
+</footer>
 
     </div>
 
