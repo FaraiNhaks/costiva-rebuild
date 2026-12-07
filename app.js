@@ -164,6 +164,13 @@ function navigateTo(viewName, viewMode = "manage") {
   // Show the requested section.
   targetSection.hidden = false;
 
+   // Mark Dashboard list views as read-only.
+targetSection.classList.toggle(
+  "read-only-list",
+  viewMode === "list" &&
+  (viewName === "materials" || viewName === "recipes")
+);
+
   // Materials: show only the saved materials table in list mode.
   if (viewName === "materials") {
     const materialFormPanel = document.getElementById("materialForm")
