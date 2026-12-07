@@ -729,6 +729,204 @@ async function setupRecipeIngredientEvents() {
   }
 }
 
+
+/* =========================================
+   RECIPES - SAVE AND DISPLAY
+   ========================================= */
+
+function renderRecipes(recipes) {
+  const table = recipeElements.recipesTable;
+
+  if (!table) return;
+
+  table.replaceChildren();
+
+  if (recipes.length === 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 5;
+    cell.textContent = "No recipes have been added yet.";
+
+    row.appendChild(cell);
+    table.appendChild(row);
+    return;
+  }
+
+  recipes.sort((a, b) => a.name.localeCompare(b.name));
+
+  recipes.forEach((recipe) => {
+    const row = document.createElement("tr");
+
+    const values = [
+      recipe.name,
+      recipe.yieldQuantity,
+      formatCurrency(recipe.totalIngredientCost),
+      formatCurrency(recipe.costPerUnit)
+    ];
+
+    values.forEach((value) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    const actionCell = document.createElement("td");
+    actionCell.textContent = "Coming soon";
+
+    row.appendChild(actionCell);
+    table.appendChild(row);
+  });
+}
+
+
+/* =========================================
+   RECIPES - REFRESH SAVED RECIPES
+   ========================================= */
+
+async function refreshRecipes() {
+  const [recipes, materials] = await Promise.all([
+    getAllRecords("recipes"),
+    getAllRecords("materials")
+  ]);
+
+  renderRecipes(recipes);
+  updateDashboard(materials, recipes);
+}
+
+
+/* =========================================
+   RECIPES - RESET FORM
+   ========================================= */
+
+async function resetRecipeForm() {
+  recipeElements.form?.reset();
+
+  recipeElements.id.value = "";
+  currentRecipeIngredients = [];
+
+  recipeElements.title.textContent = "Create New Recipe";
+  recipeElements.saveButton.textContent = "Save Recipe";
+  recipeElements.cancelButton.hidden = true;
+
+  recipeElements.ingredientScreen.hidden = true;
+  recipeElements.detailsScreen.hidden = false;
+
+  await renderRecipeIngredients();
+}
+
+
+/* =========================================
+   RECIPES - SAVE RECIPE
+   ========================================= */
+
+async function handleRecipeSubmit(event) {
+  event.preventDefault();
+
+  if (!recipeElements.form || !recipeElements.saveButton) {
+    return;
+  }
+
+  recipeElements.saveButton.disabled = true;
+
+  try {
+    const name = recipeElements.name.value.trim();
+    const yieldQuantity = Number(
+      recipeElements.yieldQuantity.value
+    );
+    const description =
+      recipeElements.description.value.trim();
+
+    const existingId = recipeElements.id.value;
+
+    if (!name) {
+      throw new Error("Please enter a recipe name.");
+    }
+
+    if (
+      !Number.isFinite(yieldQuantity) ||
+      yieldQuantity <= 0
+    ) {
+      throw new Error(
+        "Batch yield must be greater than zero."
+      );
+    }
+
+    if (currentRecipeIngredients.length === 0) {
+      throw new Error(
+        "Please add at least one ingredient before saving."
+      );
+    }
+
+    const recipes = await getAllRecords("recipes");
+
+    const duplicate = recipes.find((recipe) =>
+      recipe.name.toLowerCase() === name.toLowerCase() &&
+      recipe.id !== existingId
+    );
+
+    if (duplicate) {
+      throw new Error(
+        "A recipe with this name already exists."
+      );
+    }
+
+    const existingRecipe = existingId
+      ? recipes.find((recipe) => recipe.id === existingId)
+      : null;
+
+    if (existingId && !existingRecipe) {
+      throw new Error(
+        "The selected recipe could not be found. Please refresh the page."
+      );
+    }
+
+    const materials = await getAllRecords("materials");
+    const costs = calculateCurrentRecipeCosts(materials);
+
+    const now = new Date().toISOString();
+
+    const record = {
+      id: existingId || generateId(),
+      name,
+      yieldQuantity,
+      description,
+
+      ingredients: costs.ingredientSnapshots,
+
+      totalIngredientCost: costs.total,
+      batchCost: costs.total,
+      costPerUnit: costs.unitCost,
+
+      createdAt: existingRecipe?.createdAt || now,
+      updatedAt: now
+    };
+
+    await saveRecord("recipes", record);
+
+    await refreshRecipes();
+    await resetRecipeForm();
+
+    showStatus(
+      existingId
+        ? "Recipe changes saved successfully."
+        : "Recipe saved successfully."
+    );
+
+  } catch (error) {
+    console.error("Costiva recipe save error:", error);
+
+    showStatus(
+      error.message || "The recipe could not be saved.",
+      "error"
+    );
+
+  } finally {
+    recipeElements.saveButton.disabled = false;
+  }
+}
+
+
 /* =========================================
    MATERIALS - DISPLAY
    ========================================= */
