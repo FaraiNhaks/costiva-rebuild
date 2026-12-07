@@ -723,7 +723,8 @@ tbody tr:hover {
 
 /* RECIPE EDIT - RED CANCEL BUTTON */
 
-#cancelRecipeEdit {
+#cancelRecipeEdit,
+#cancelMaterialEdit {
   background-color: #c84b4b;
   color: #ffffff;
   border: 1px solid #c84b4b;
